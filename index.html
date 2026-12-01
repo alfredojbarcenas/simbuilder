@@ -274,6 +274,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgf{display:flex;flex-direction:column;gap:10px;min-width:0}
 .imgtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .imgrow{display:flex;gap:10px;flex-wrap:wrap}
+.imgfail{display:flex;align-items:center;justify-content:center;min-height:90px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:8px;text-align:center}
 .imgmini{display:flex;flex-direction:column;gap:4px;width:120px;text-decoration:none;color:var(--ink);font-size:12.5px}
 .imgmini img{width:120px;height:80px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
 .imgnote{font-size:13.5px;margin-top:6px!important;color:var(--muted)}
@@ -3044,7 +3045,16 @@ function imgNeedHtml(c){
     </div>`;
 }
 const IMG_TYPES = ['image/png','image/jpeg','image/webp','image/gif'];
-const imgSrc = id => (window.__simImgUrls && window.__simImgUrls[id]) || ('/_blob/' + id);
+/* Image URLs: use the display URL the platform gives for this view (assets.list / upload), which can differ from
+   "/_blob/<id>" on devices whose browser sends the artifact no cookies (iPad, iOS app); fall back to "/_blob/<id>". */
+const ASSET_URLS = new Map();
+const imgSrc = id => (window.__simImgUrls && window.__simImgUrls[id]) || ASSET_URLS.get(id) || ('/_blob/' + id);
+async function loadAssetUrls(){
+  if (!S.assets) return;
+  try { const r = await S.assets.list(); (r && r.assets || []).forEach(a => { if (a && a.id && a.url) ASSET_URLS.set(a.id, a.url); }); }
+  catch(e){ return; }
+  if (S.draft) renderMain();
+}
 function imgWhen(c, at){
   if (at === 'pre') return 'Before the case';
   const i = c.stages.findIndex(s => s.id === at);
@@ -3101,6 +3111,7 @@ async function uploadImages(files){
     if (f.size > 20 * 1024 * 1024) { toast(f.name + ' is over 20 MB.'); continue; }
     try {
       const r = await S.assets.upload(f, {type:f.type});
+      if (r && r.id && r.url) ASSET_URLS.set(r.id, r.url);
       if (S.currentId !== id0) break;
       S.draft.images = (S.draft.images || []).concat([{id:r.id, title:f.name.replace(/\.[^.]+$/, ''), caption:'', at:'pre'}]);
       ok++; changed();
@@ -4694,11 +4705,20 @@ if (ls.get('simcase:askFirst') === 'off') S.askFirst = false;
 if (['number','alpha'].includes(ls.get('simcase:sort'))) S.sortBy = ls.get('simcase:sort');
 try { const cs = JSON.parse(ls.get('simcase:collapsed') || '[]'); if (Array.isArray(cs)) S.collapsed = new Set(cs.map(String)); } catch(e){}
 if (ls.get('simcase:tips') === 'off') { document.body.classList.add('tips-off'); $('#tipsBtn').textContent = 'Show tips'; }
+document.addEventListener('error', e => {
+  const im = e.target;
+  if (!im || im.tagName !== 'IMG' || im.dataset.failed) return;
+  im.dataset.failed = '1';
+  const box = document.createElement('span'); box.className = 'imgfail';
+  box.textContent = 'Image could not load on this device. Open it on a computer, or re-upload it from here.';
+  im.replaceWith(box);
+}, true);
 renderList();
 (async () => {
   const C = window.claude;
   const [db, user, assets] = C ? await Promise.all([C.use('db'), C.use('user'), C.use('assets')]) : [null, null, null];
   S.db = db; S.user = user; S.assets = assets;
+  loadAssetUrls();
   if (!db) { S.noStore = true; S.loaded = true; renderList(); renderMain(); return; }
   if (user) {
     try { S.myId = await user.id(); } catch(e){}

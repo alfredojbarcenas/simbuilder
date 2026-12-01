@@ -275,6 +275,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .imgrow{display:flex;gap:10px;flex-wrap:wrap}
 .ipadsw{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:4px 10px;cursor:pointer}
+.hosw{padding:0 0 8px}
 .ipadsw input{appearance:none;-webkit-appearance:none;width:40px;height:22px;margin:0;border-radius:11px;background:#c3cbd3;position:relative;cursor:pointer;flex:none;transition:background .15s;border:0}
 .ipadsw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
 .ipadsw input:checked{background:#1f7a4d}
@@ -2816,7 +2817,7 @@ function sheetHtml(c){
     <div><h1>${esc(c.title || 'Untitled case')}</h1>${lthemeHtml(c)}<div class="meta">${esc(meta)}</div></div>
     ${blk('Case summary', fmtHtml(c.summary), 'summary')}
     ${blk('Objective', fmtHtml(splitNumbered(c.objective)))}
-    ${blk(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', fmtHtml(c.patient))}
+    ${blk(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', (!S.ipad && S.canWrite ? `<label class="ipadsw hosw"><input type="checkbox" role="switch" id="f-handoffShow" ${c.handoff === 'verbal' ? '' : 'checked'}> Show to learner (written) <span class="help">(off: given aloud by the provider in the room)</span></label>` : '') + fmtHtml(c.patient))}
     ${slipsAt(c, 'before').length ? `<div class="blk">${labDrop(c, 'before', 'Preop labs')}</div>` : ''}
     ${blk('Learner role & task', fmtHtml(c.learnerBrief) + (imagesFor(c, 'pre').length ? '<p class="imgnote"><b>Images before the case</b> (tap to open)</p>' + imgLine(c, 'pre', true) : ''))}
     ${blk('Roles', String(c.roles || '').trim().split('\n').filter(l => l.trim()).length > 1 ? `<div class="rcols">${fmtHtml(c.roles)}</div>` : fmtHtml(c.roles), 'roles')}
@@ -4602,6 +4603,7 @@ function toast(msg){
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'search') { S.filter = el.value; renderList(); return; }
+  if (el.id === 'f-handoffShow') { if (S.draft && S.canWrite) { S.draft.handoff = el.checked ? 'written' : 'verbal'; changed(); renderMain(); toast(el.checked ? 'Handoff: written on the learner pre-brief' : 'Handoff: given aloud in the room'); } return; }
   if (el.id === 'f-ipadShow') { if (S.draft && S.canWrite) { S.draft.ipadHide = !el.checked; changed(); renderTop(); } return; }
   if (el.id === 'ipSearch') { S.ipFilter = el.value; const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (el.id === 'importIn') { if (S.importMode === 'update') S.updateText = el.value; else S.importText = el.value; S.confirmReplace = false; refreshImport(); return; }

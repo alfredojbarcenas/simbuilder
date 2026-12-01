@@ -274,6 +274,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgf{display:flex;flex-direction:column;gap:10px;min-width:0}
 .imgtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .imgrow{display:flex;gap:10px;flex-wrap:wrap}
+.ipadsw{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:2px 10px}.ipadsw input{width:auto}
 .imgfail{display:flex;align-items:center;justify-content:center;min-height:90px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:8px;text-align:center}
 .imgmini{display:flex;flex-direction:column;gap:4px;width:120px;text-decoration:none;color:var(--ink);font-size:12.5px}
 .imgmini img{width:120px;height:80px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
@@ -2396,6 +2397,7 @@ function normalize(c){
   o.vitals = Object.assign(blankCase().vitals, o.vitals || {});
   o.stages = Array.isArray(o.stages) ? o.stages.map(s => Object.assign({id:rid(),name:'',trigger:'',event:'',actions:'',cues:'',lleap:''}, s)) : [];
   o.handoff = o.handoff === 'verbal' ? 'verbal' : 'written';
+  o.ipadHide = o.ipadHide === true;
   o.imagesNeeded = typeof o.imagesNeeded === 'string' ? o.imagesNeeded : jstr(o.imagesNeeded);
   o.imagesDone = Array.isArray(o.imagesDone) ? o.imagesDone.map(String) : [];
   o.labs = o.labs ? normLabs(o.labs, o.stages) : null;
@@ -2537,6 +2539,7 @@ function renderEditor(){
       <p class="help" style="padding:0 10px">${esc(HELP.title)}</p>
       <div class="ltheme-f author-f"><label for="f-author">Author:</label><input type="text" id="f-author" data-path="author" value="${esc(c.author || '')}" placeholder="Required for the AI handoff (co-authors: separate with commas)" ${dis}></div>
       <div class="ltheme-f"><label for="f-lleapTheme">LLEAP theme:</label><input type="text" id="f-lleapTheme" data-path="lleapTheme" value="${esc(c.lleapTheme || '')}" placeholder="Name of the theme in the LLEAP app" ${dis}></div>
+      <label class="ipadsw"><input type="checkbox" id="f-ipadShow" ${c.ipadHide ? '' : 'checked'} ${dis}> Show in iPad view <span class="help">(off: left out of the iPad view's case list)</span></label>
       <div class="grid g3">
         <div class="field"><label class="lab" for="f-level">Learner level</label><p class="help">${esc(HELP.level)}</p>
           <input type="text" id="f-level" data-path="level" value="${esc(c.level)}" placeholder="e.g. CA-2" ${dis}></div>
@@ -2670,6 +2673,7 @@ function autosize(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight 
 function renderTop(){
   $('#bar').hidden = !S.draft;
   if (!S.draft) return;
+  $('#ipadBtn').hidden = !!S.draft.ipadHide;
   const n = tbcList(S.draft).length, stops = tbcStops(S.draft), at = stops.indexOf(S.tbcKey);
   $('#tbcSummary').innerHTML = n
     ? `<button type="button" class="chip tbc" id="nextTbc" title="Each click goes to the next field still marked TBC">${at >= 0 ? `${at + 1} of ${stops.length} TBC · ${esc(tbcLabel(S.tbcKey))}` : `${n} TBC · next`}</button>`
@@ -2830,6 +2834,7 @@ function sheetHtml(c){
   </div>`;
 }
 function renderMain(){
+  if (S.draft && S.draft.images && S.draft.images.length) ensureImgCopies(S.draft);
   if (S.ipad) { renderIpad(); return; }
   if (S.view === 'import') { renderImport(); return; }
   if (!S.draft) { renderEmpty(); return; }
@@ -2883,12 +2888,13 @@ function renderIpad(){
     </div>
     <div class="ipbody ip-${t}">${body}</div>`;
 }
-/* Index of every case (by case number); tapping one opens it on the Facilitator tab. */
+/* Index of every case shown in the iPad view (A-Z by title; cases switched off in Edit are left out); tapping one opens it on the Facilitator tab. */
 function ipadIndexRows(){
   const f = String(S.ipFilter || '').trim().toLowerCase();
   const rows = [...S.cases.entries()].map(([id, c]) => ({id, c: id === S.currentId && S.draft ? S.draft : c}))
+    .filter(({c}) => !c.ipadHide)
     .filter(({c}) => !f || [c.caseNo, c.title, c.lleapTheme, c.level, c.author].join(' ').toLowerCase().includes(f))
-    .sort((a, b) => (b.c.caseNo ? 1 : 0) - (a.c.caseNo ? 1 : 0) || String(a.c.caseNo || '').localeCompare(String(b.c.caseNo || '')) || String(a.c.title || '').localeCompare(String(b.c.title || '')));
+    .sort((a, b) => String(a.c.title || 'Untitled case').trim().localeCompare(String(b.c.title || 'Untitled case').trim(), undefined, {sensitivity:'base', numeric:true}) || String(a.c.caseNo || '').localeCompare(String(b.c.caseNo || '')));
   if (!rows.length) return '<p class="help ipnone">No case matches.</p>';
   return rows.map(({id, c}) => {
     const st = STATUS.find(x => x[0] === c.status) || STATUS[0];
@@ -2958,8 +2964,10 @@ function ipadClick(e){
     else if (b && b.dataset.act === 'pinCancel') { S.pinMode = S.pinMode === 'set' ? null : null; renderPin(); }
     return true;
   }
-  if (!S.ipad) return false;
   if (b && b.dataset.act === 'zoomClose') { closeZoom(); return true; }
+  /* Images shown from their database copy are data: links, which iPad Safari will not open in a new tab: open them in the zoom viewer instead. */
+  const dl = !S.ipad && e.target.closest('a[href^="data:"]'); if (dl) { e.preventDefault(); openZoom(`<img src="${esc(dl.getAttribute('href'))}" alt="">`); return true; }
+  if (!S.ipad) return false;
   if (b && b.dataset.act === 'ipadTab') { S.ipad.tab = b.dataset.tab; closeZoom(); renderIpad(); window.scrollTo(0, 0); return true; }
   if (b && b.dataset.act === 'ipadExit') { S.pinMode = 'exit'; renderPin(); return true; }
   if (b && b.dataset.act === 'ipadCase') { const id = b.dataset.id; S.ipad.tab = 'sheet'; openCase(id).then(() => { if (S.ipad) { renderIpad(); window.scrollTo(0, 0); } }); return true; }
@@ -3048,7 +3056,54 @@ const IMG_TYPES = ['image/png','image/jpeg','image/webp','image/gif'];
 /* Image URLs: use the display URL the platform gives for this view (assets.list / upload), which can differ from
    "/_blob/<id>" on devices whose browser sends the artifact no cookies (iPad, iOS app); fall back to "/_blob/<id>". */
 const ASSET_URLS = new Map();
-const imgSrc = id => (window.__simImgUrls && window.__simImgUrls[id]) || ASSET_URLS.get(id) || ('/_blob/' + id);
+const imgSrc = id => IMG_COPIES.get(id) || (window.__simImgUrls && window.__simImgUrls[id]) || ASSET_URLS.get(id) || ('/_blob/' + id);
+/* v61: a compressed copy of every image also lives in the case database (collection "imgcopies", doc id = asset id),
+   because some devices (the Claude iPad app) cannot load image storage at all, while the database loads everywhere.
+   Copies are made at upload, or the first time an image is shown where image storage does load (e.g. a computer). */
+const IMG_COPIES = new Map(), IMG_TRIED = new Set();
+const COPY_MAX = 1600, COPY_LIMIT = 700000;
+async function compressImage(blob){
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    let w = im.naturalWidth, h = im.naturalHeight; if (!w || !h) return null;
+    let scale = Math.min(1, COPY_MAX / Math.max(w, h)), q = 0.82, out = null;
+    for (let k = 0; k < 8; k++) {
+      const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(im, 0, 0, cw, ch);
+      out = {data: cv.toDataURL('image/jpeg', q), w: cw, h: ch};
+      if (out.data.length <= COPY_LIMIT) return out;
+      if (q > 0.55) q -= 0.12; else scale *= 0.8;
+    }
+    return out && out.data.length <= COPY_LIMIT ? out : null;
+  } catch(e){ return null; } finally { URL.revokeObjectURL(url); }
+}
+async function saveImgCopy(id, blob){
+  if (!S.db || !S.canWrite || window.__SIM_DEMO) return false;
+  const c = await compressImage(blob); if (!c) return false;
+  try { await S.db.doc('imgcopies/' + id).set({data: c.data, w: c.w, h: c.h, at: Date.now()}); IMG_COPIES.set(id, c.data); return true; } catch(e){ return false; }
+}
+/* Load the copies a case needs; make a missing copy from image storage when this device can reach it. */
+async function ensureImgCopies(c){
+  if (!S.db || !c || !Array.isArray(c.images) || window.__SIM_DEMO) return;
+  let got = false;
+  for (const m of c.images) {
+    const id = m && m.id; if (!id || IMG_COPIES.has(id) || IMG_TRIED.has(id)) continue;
+    IMG_TRIED.add(id);
+    try {
+      const d = await S.db.doc('imgcopies/' + id).get();
+      const data = d && d.exists && (typeof d.data === 'function' ? d.data() : d.data);
+      if (data && data.data) { IMG_COPIES.set(id, data.data); got = true; continue; }
+    } catch(e){}
+    if (!S.canWrite) continue;
+    try {
+      const r = await fetch(ASSET_URLS.get(id) || ('/_blob/' + id), {credentials:'include'});
+      if (r.ok) { const b = await r.blob(); if (/^image\//.test(b.type) && await saveImgCopy(id, b)) got = true; }
+    } catch(e){}
+  }
+  if (got && S.draft && S.draft === c) renderMain();
+}
 async function loadAssetUrls(){
   if (!S.assets) return;
   try { const r = await S.assets.list(); (r && r.assets || []).forEach(a => { if (a && a.id && a.url) ASSET_URLS.set(a.id, a.url); }); }
@@ -3112,6 +3167,7 @@ async function uploadImages(files){
     try {
       const r = await S.assets.upload(f, {type:f.type});
       if (r && r.id && r.url) ASSET_URLS.set(r.id, r.url);
+      if (r && r.id) await saveImgCopy(r.id, f);
       if (S.currentId !== id0) break;
       S.draft.images = (S.draft.images || []).concat([{id:r.id, title:f.name.replace(/\.[^.]+$/, ''), caption:'', at:'pre'}]);
       ok++; changed();
@@ -3129,7 +3185,7 @@ async function removeImage(i){
   const imgs = S.draft.images || [], m = imgs[i]; if (!m) return;
   S.draft.images = imgs.filter((_, k) => k !== i); S.confirmImg = null;
   changed(); renderLearner();
-  if (S.assets && !imgRefCount(m.id, S.currentId)) { try { await S.assets.delete(m.id); } catch(e){} }
+  if (S.assets && !imgRefCount(m.id, S.currentId)) { try { await S.assets.delete(m.id); } catch(e){} try { if (S.db) await S.db.doc('imgcopies/' + m.id).delete(); IMG_COPIES.delete(m.id); } catch(e){} }
   toast('Image removed');
 }
 function renderLearner(){
@@ -4180,7 +4236,7 @@ async function applyImport(asNew){
   const r = parseImport(S.importText); if (!r.case) return;
   if (asNew) { await createCase(null, r.case); S.importText = ''; S.view = 'edit'; renderMain(); return; }
   if (!S.draft) return;
-  const keep = {caseNo:S.draft.caseNo || '', author:S.draft.author || '', lleapTheme:S.draft.lleapTheme || '', imagesDone:S.draft.imagesDone || [], createdAt:S.draft.createdAt, llmNotes:S.draft.llmNotes, scenario:(S.draft.scenario||'').trim() ? S.draft.scenario : r.case.scenario, rev:S.draft.rev, updatedAt:S.draft.updatedAt, updatedBy:S.draft.updatedBy, images:remapImages(S.draft.images, S.draft.stages, r.case.stages), labs: r.case.labs ? r.case.labs : remapLabs(S.draft.labs, S.draft.stages, r.case.stages)};
+  const keep = {caseNo:S.draft.caseNo || '', author:S.draft.author || '', lleapTheme:S.draft.lleapTheme || '', ipadHide:!!S.draft.ipadHide, imagesDone:S.draft.imagesDone || [], createdAt:S.draft.createdAt, llmNotes:S.draft.llmNotes, scenario:(S.draft.scenario||'').trim() ? S.draft.scenario : r.case.scenario, rev:S.draft.rev, updatedAt:S.draft.updatedAt, updatedBy:S.draft.updatedBy, images:remapImages(S.draft.images, S.draft.stages, r.case.stages), labs: r.case.labs ? r.case.labs : remapLabs(S.draft.labs, S.draft.stages, r.case.stages)};
   if (keep.labs && S.draft.labs && !keep.labs.patient.dob && String(keep.labs.patient.age).trim() === String(S.draft.labs.patient.age).trim()) keep.labs.patient.dob = S.draft.labs.patient.dob;
   if (S.keepHandoff && handoffChanged(S.draft.patient, r.case.patient)) keep.patient = S.draft.patient;
   S.keepHandoff = false;
@@ -4297,7 +4353,7 @@ async function deleteCase(){
   try {
     await S.db.doc('cases/' + id).delete();
     S.cases.delete(id);
-    if (S.assets) for (const a of imgs) { if (!imgRefCount(a, id)) { try { await S.assets.delete(a); } catch(e){} } } S.currentId = null; S.draft = null; S.confirmDel = false;
+    if (S.assets) for (const a of imgs) { if (!imgRefCount(a, id)) { try { await S.assets.delete(a); } catch(e){} try { if (S.db) await S.db.doc('imgcopies/' + a).delete(); } catch(e){} } } S.currentId = null; S.draft = null; S.confirmDel = false;
     const next = sortedCases()[0]; if (next) await openCase(next.id); else { renderList(); renderMain(); }
     toast('Case deleted');
   } catch(e){ toast('Could not delete the case. Try again.'); }
@@ -4540,6 +4596,7 @@ function toast(msg){
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'search') { S.filter = el.value; renderList(); return; }
+  if (el.id === 'f-ipadShow') { if (S.draft && S.canWrite) { S.draft.ipadHide = !el.checked; changed(); renderTop(); } return; }
   if (el.id === 'ipSearch') { S.ipFilter = el.value; const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (el.id === 'importIn') { if (S.importMode === 'update') S.updateText = el.value; else S.importText = el.value; S.confirmReplace = false; refreshImport(); return; }
   if (el.id === 'updateAsk') { S.updateAsk = el.value; autosize(el); return; }

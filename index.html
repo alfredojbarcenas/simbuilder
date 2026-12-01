@@ -2807,7 +2807,7 @@ function sheetHtml(c){
     ${blk('Objective', fmtHtml(splitNumbered(c.objective)))}
     ${blk(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', fmtHtml(c.patient))}
     ${slipsAt(c, 'before').length ? `<div class="blk">${labDrop(c, 'before', 'Preop labs')}</div>` : ''}
-    ${blk('Learner role & task', fmtHtml(c.learnerBrief) + imgLine(c, 'pre'))}
+    ${blk('Learner role & task', fmtHtml(c.learnerBrief) + (imagesFor(c, 'pre').length ? '<p class="imgnote"><b>Images before the case</b> (tap to open)</p>' + imgLine(c, 'pre', true) : ''))}
     ${blk('Roles', String(c.roles || '').trim().split('\n').filter(l => l.trim()).length > 1 ? `<div class="rcols">${fmtHtml(c.roles)}</div>` : fmtHtml(c.roles), 'roles')}
     ${blk('End point', fmtHtml(c.end))}
     ${debriefHtml(c)}

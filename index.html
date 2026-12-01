@@ -274,7 +274,13 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgf{display:flex;flex-direction:column;gap:10px;min-width:0}
 .imgtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .imgrow{display:flex;gap:10px;flex-wrap:wrap}
-.ipadsw{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:2px 10px}.ipadsw input{width:auto}
+.ipadsw{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:4px 10px;cursor:pointer}
+.ipadsw input{appearance:none;-webkit-appearance:none;width:40px;height:22px;margin:0;border-radius:11px;background:#c3cbd3;position:relative;cursor:pointer;flex:none;transition:background .15s;border:0}
+.ipadsw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.ipadsw input:checked{background:#1f7a4d}
+.ipadsw input:checked::after{transform:translateX(18px)}
+.ipadsw input:focus-visible{outline:2px solid #1f5fa8;outline-offset:2px}
+.ipadsw input:disabled{opacity:.5;cursor:default}
 .imgfail{display:flex;align-items:center;justify-content:center;min-height:90px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:8px;text-align:center}
 .imgmini{display:flex;flex-direction:column;gap:4px;width:120px;text-decoration:none;color:var(--ink);font-size:12.5px}
 .imgmini img{width:120px;height:80px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
@@ -2539,7 +2545,7 @@ function renderEditor(){
       <p class="help" style="padding:0 10px">${esc(HELP.title)}</p>
       <div class="ltheme-f author-f"><label for="f-author">Author:</label><input type="text" id="f-author" data-path="author" value="${esc(c.author || '')}" placeholder="Required for the AI handoff (co-authors: separate with commas)" ${dis}></div>
       <div class="ltheme-f"><label for="f-lleapTheme">LLEAP theme:</label><input type="text" id="f-lleapTheme" data-path="lleapTheme" value="${esc(c.lleapTheme || '')}" placeholder="Name of the theme in the LLEAP app" ${dis}></div>
-      <label class="ipadsw"><input type="checkbox" id="f-ipadShow" ${c.ipadHide ? '' : 'checked'} ${dis}> Show in iPad view <span class="help">(off: left out of the iPad view's case list)</span></label>
+      <label class="ipadsw"><input type="checkbox" role="switch" id="f-ipadShow" ${c.ipadHide ? '' : 'checked'} ${dis}> Show in iPad view <span class="help">(off: left out of the iPad view's case list)</span></label>
       <div class="grid g3">
         <div class="field"><label class="lab" for="f-level">Learner level</label><p class="help">${esc(HELP.level)}</p>
           <input type="text" id="f-level" data-path="level" value="${esc(c.level)}" placeholder="e.g. CA-2" ${dis}></div>

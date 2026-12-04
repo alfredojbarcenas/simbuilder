@@ -406,38 +406,77 @@ textarea.mono{overflow:auto;resize:vertical}
 .app.ipad{grid-template-columns:1fr}
 .app.ipad .rail,.app.ipad #bar{display:none!important}
 .app.ipad .wrap{max-width:none;padding:0 0 60px;gap:0}
-.ipbar{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:var(--surface);border-bottom:1px solid var(--line)}
-.ipt{flex:1 1 220px;min-width:0;font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.iptabs{display:flex;gap:6px;flex:0 1 auto}
-.iptabs button{min-height:48px;padding:0 18px;font:600 17px/1 var(--f-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
-.iptabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.ipexit{min-height:48px;min-width:72px;justify-content:center;font-size:16px}
-@media (max-width:1100px){.ipt{order:1}.ipexit{order:2}.iptabs{order:3;flex:1 1 100%}.iptabs button{flex:1 1 0;padding:0 8px}}
-.ipbody{width:100%;max-width:960px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
-.ip-sheet{max-width:1100px}
-.ip-sheet .fsheet{zoom:1.15}
-.ip-learner .lsheet{font-size:19px;line-height:1.55;max-width:none}
-.ip-learner .lsheet p,.ip-learner .lsheet li{font-size:19px;line-height:1.55}
-.ip-learner .lsheet ul,.ip-learner .lsheet ol{gap:10px}
-.ip-learner .lsheet h1{font-size:28px}.ip-learner .lsheet h3{font-size:21px}.ip-learner .lsheet .meta{font-size:16px}
-.ipmedia{display:flex;flex-direction:column;gap:22px}
-.ipfig{margin:0;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;cursor:zoom-in}
-.ipfig figcaption{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:18px;margin-bottom:10px}
-.ipfig figcaption span{font-size:17px;color:var(--muted)}
-.ipz img{display:block;width:100%;height:auto;border-radius:6px}
-.ipz.slipz{zoom:1}
-.ipz .slip{margin:0 auto}
-.ipnote{text-align:center;margin-top:16px;font-size:15px}
-.ipindex{display:flex;flex-direction:column;gap:14px}
-.ipindex .search{font-size:18px;min-height:50px;padding:0 14px}
-.iplist{display:flex;flex-direction:column;gap:10px}
-.iprow{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:64px;padding:12px 16px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;cursor:pointer}
-.iprow[aria-current="true"]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
-.iprow-t{font-size:19px;font-weight:600}
-.iprow-m{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:15px;color:var(--muted)}
-.iprow-m b{color:var(--ink)}
+.app.ipad{--ipbg:#f2f2f7;--ipcard:#ffffff;--ipline:#e3e3e8;--ipmut:#6e6e73;--ipseg:#e3e3e8;--ipsegon:#ffffff;background:var(--ipbg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .app.ipad{--ipbg:#000;--ipcard:#1c1c1e;--ipline:#2c2c2e;--ipmut:#98989f;--ipseg:#2c2c2e;--ipsegon:#48484a}}
+:root[data-theme="dark"] .app.ipad{--ipbg:#000;--ipcard:#1c1c1e;--ipline:#2c2c2e;--ipmut:#98989f;--ipseg:#2c2c2e;--ipsegon:#48484a}
+.app.ipad .wrap,.app.ipad main{background:var(--ipbg)}
+.ipbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:max(10px,env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--ipbg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ipline)}
+.iptabs{display:flex;flex:1;background:var(--ipseg);border-radius:10px;padding:3px;gap:2px}
+.iptabs button{flex:1 1 0;min-height:44px;padding:0 6px;font:600 16px/1 var(--f-body);color:var(--ink);background:transparent;border:0;border-radius:8px;cursor:pointer}
+.iptabs button[aria-pressed="true"]{background:var(--ipsegon);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.ipexit{min-height:44px;min-width:64px;padding:0 10px;font:600 17px/1 var(--f-body);color:var(--accent);background:none;border:0;cursor:pointer}
+.ipbody{width:100%;max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));font-size:18px;line-height:1.5}
+.ipcard{background:var(--ipcard);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.ipcard>h3{margin:0 0 8px;font:600 15px/1.3 var(--f-body);color:var(--ipmut);text-transform:none;letter-spacing:0}
+.ipcard h4{margin:16px 0 8px;font:600 15px/1.3 var(--f-body);color:var(--ipmut);text-transform:none;letter-spacing:0}
+.ipcard p,.ipcard li,.ippd p,.ippd li{font-size:18px;line-height:1.5}
+.iphead h1{margin:0 0 6px;font-size:28px;line-height:1.2;letter-spacing:-.3px}
+.ipmeta{font-size:15px;color:var(--ipmut)}.ipmeta b{color:var(--ink)}
+.ippd{background:var(--ipcard);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.ippd>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 20px;min-height:60px;cursor:pointer}
+.ippd>summary::-webkit-details-marker{display:none}
+.ippd>summary::before{content:"›";font-size:24px;line-height:1;color:var(--ipmut);width:14px;transition:transform .15s}
+.ippd[open]>summary::before{transform:rotate(90deg)}
+.ippd-t{font-size:18px;font-weight:600}.ippd-t small{display:block;font-size:15px;font-weight:400;color:var(--ipmut);margin-top:2px}
+.ippd-b{padding:4px 20px 20px 48px;border-top:1px solid var(--ipline)}
+.ipsec{margin:26px 4px 10px;font:700 15px/1.3 var(--f-body);color:var(--ipmut);text-transform:none;letter-spacing:0}
+.ipinit{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;background:var(--ipcard);border-radius:14px;padding:14px 20px;margin-bottom:10px;font-size:16px}
+.ipkv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px 16px;padding-top:14px}
+.ipkv>b{font-size:15px;font-weight:600;color:var(--ipmut);padding-top:3px}
+.ipkv p,.ipkv li{font-size:17px}
+.iplleap{background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.iprefs p,.iprefs li{font-size:15px}
+.iptiles{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.iptiles.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.iptile{display:flex;flex-direction:column;padding:0;background:var(--ipcard);border:1px solid var(--ipline);border-radius:12px;overflow:hidden;cursor:zoom-in;text-align:left;color:var(--ink);font:inherit}
+.ipt-im{display:flex;align-items:center;justify-content:center;height:220px;background:#11161b;overflow:hidden}
+.iptiles.sm .ipt-im{height:110px}
+.ipt-im img{width:100%;height:100%;object-fit:cover;display:block}
+.ipt-slip{background:#fff;align-items:flex-start;justify-content:center}
+.ipt-slipin{zoom:.6;pointer-events:none;padding-top:6px}.ipt-slipin.wide{zoom:.42}
+.iptiles.sm .ipt-slipin{zoom:.3}.iptiles.sm .ipt-slipin.wide{zoom:.2}
+.ipt-slipin .slip{margin:0}
+.ipt-cap{display:block;padding:10px 12px;font-size:16px}.ipt-cap b{display:block;font-weight:600}
+.ipt-cap span{display:block;font-size:14px;color:var(--ipmut);margin-top:2px}
+.iptiles.sm .ipt-cap{font-size:14px;padding:8px 10px}.iptiles.sm .ipt-cap span{font-size:13px}
+.ipchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ipchips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ipline);background:var(--ipcard);color:var(--ink);font:600 16px/1 var(--f-body);cursor:pointer}
+.ipchips button i{font-style:normal;font-weight:500;opacity:.6;margin-left:8px}
+.ipchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ipchips button:disabled{opacity:.45;cursor:default}
+.ipnote{text-align:center;margin-top:18px;font-size:15px}
+.iplearn .ipcard p,.iplearn .ipcard li{font-size:20px;line-height:1.55}
+.iphand p,.iphand li{font-size:22px!important}
+.iprules li{font-weight:600;margin:8px 0}
+.ipindex{display:flex;flex-direction:column;gap:16px}
+.ipindex .search{font-size:18px;min-height:48px;padding:0 14px;border:0;border-radius:10px;background:var(--ipseg)}
+.ipgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ipcase{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 20px;min-height:150px;text-align:left;background:var(--ipcard);border:2px solid transparent;border-radius:14px;color:var(--ink);font:inherit;cursor:pointer}
+.ipcase[aria-current="true"]{border-color:var(--accent)}
+.ipcase-t{font-size:20px;font-weight:700;line-height:1.25}
+.ipcase-no{font-size:14px;color:var(--ipmut)}
+.ipcase-th{font-size:15px}
+.ipcase-ch{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.ipcase-n{font-size:14px;color:var(--ipmut);margin-top:auto;padding-top:6px}
 .ipnone{font-size:17px}
-@media (orientation:landscape){.ip-media,.ip-sheet{max-width:1280px}.ip-learner{max-width:1000px}}
+@media (orientation:landscape){.ipbody{max-width:1240px}.ipgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.iptiles:not(.sm){grid-template-columns:repeat(3,minmax(0,1fr))}.ip-learner{max-width:1000px}}
+@media (max-width:640px){.ipgrid,.iptiles:not(.sm){grid-template-columns:1fr}.ippd-b{padding-left:20px}.ipkv{grid-template-columns:1fr}}
+.izhead{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:130px;z-index:2;color:#fff;font-size:19px}
+.izhead span{display:block;font-size:14px;color:#aeaeb2}
+.iznav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+.iznav.prev{left:14px}.iznav.next{right:14px}
+.izfoot{position:absolute;bottom:max(16px,env(safe-area-inset-bottom,0px));left:0;right:0;z-index:2;display:flex;justify-content:center;align-items:center;gap:8px;color:#aeaeb2;font-size:14px}
+.izfoot i{width:8px;height:8px;border-radius:50%;background:#555}.izfoot i.on{background:#fff}.izfoot span{margin-left:8px}
 .izoom{position:fixed;inset:0;z-index:1000;background:#0b0f13}
 .izclose{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;min-height:48px;min-width:96px;justify-content:center;font-size:16px}
 .izstage{position:absolute;inset:0;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
@@ -2874,7 +2913,7 @@ function renderPin(){
 function pinOk(){
   const i = $('#pinIn'), v = i ? i.value.trim() : '', err = $('#pinErr');
   if (!/^\d{4}$/.test(v)) { err.textContent = 'Use exactly 4 digits.'; return; }
-  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'sheet'}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); renderIpad(); window.scrollTo(0, 0); return; }
+  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'sheet', open:new Set(), mg:null}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); renderIpad(); window.scrollTo(0, 0); return; }
   if (v !== S.ipadPin) { err.textContent = 'Wrong PIN.'; i.value = ''; i.focus(); return; }
   S.pinMode = null; renderPin(); ipadLeave();
 }
@@ -2887,13 +2926,69 @@ function renderIpad(){
   const c = S.draft, v = $('#view');
   if (!c) { ipadLeave(); return; }
   const t = S.ipad.tab;
-  const body = t === 'index' ? ipadIndexHtml() : t === 'learner' ? ipadLearnerHtml(c) : t === 'media' ? ipadMediaHtml(c) : sheetHtml(c);
+  GAL.clear();
+  const body = t === 'index' ? ipadIndexHtml() : t === 'learner' ? ipadLearnerHtml(c) : t === 'media' ? ipadMediaHtml(c) : ipadSheetHtml(c);
+  /* No case title in the bar: it would give the diagnosis away on the Learner and Images & labs tabs. */
   v.innerHTML = `<div class="ipbar">
-      <div class="ipt">${t === 'index' ? 'All cases' : esc(c.title || 'Untitled case')}</div>
       <div class="iptabs" role="group" aria-label="iPad view">${IPAD_TABS.map(([k, n]) => `<button type="button" data-act="ipadTab" data-tab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>
-      <button type="button" class="btn ipexit" data-act="ipadExit">Exit</button>
+      <button type="button" class="ipexit" data-act="ipadExit">Exit</button>
     </div>
     <div class="ipbody ip-${t}">${body}</div>`;
+}
+/* ---- tiles + gallery: every tile belongs to a group; the viewer swipes through its group ---- */
+const GAL = new Map();
+function galAdd(g, item){ if (!GAL.has(g)) GAL.set(g, []); const list = GAL.get(g); list.push(item); return list.length - 1; }
+/* m = case image. label/sub: what the tile shows (full title on the Facilitator tab, neutral on Images & labs). */
+function ipImgTile(g, m, label, sub){
+  const i = galAdd(g, {kind:'img', src:imgSrc(m.id), label, sub});
+  return `<button type="button" class="iptile" data-act="ipShow" data-g="${esc(g)}" data-i="${i}"><span class="ipt-im"><img src="${esc(imgSrc(m.id))}" alt="" loading="lazy"></span><span class="ipt-cap"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button>`;
+}
+function ipSlipTile(g, html, wide, label, sub){
+  const i = galAdd(g, {kind:'slip', html, wide, label, sub});
+  return `<button type="button" class="iptile" data-act="ipShow" data-g="${esc(g)}" data-i="${i}"><span class="ipt-im ipt-slip"><span class="ipt-slipin${wide ? ' wide' : ''}">${html}</span></span><span class="ipt-cap"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button>`;
+}
+/* Neutral names for the learner-facing tab: the learner caption, else "Image N"; slips by panel and time. */
+const ipImgName = (c, m) => (m.caption || '').trim() || ('Image ' + ((c.images || []).indexOf(m) + 1));
+const ipSlipName = s => String(s.panel || 'Lab') + (s.at ? ' · ' + s.at : '');
+function ipTiles(c, g, imgKey, slipKey, full, cls){
+  const rep = c.labs && LABS_READY() ? labReport(c) : null, out = [];
+  imagesFor(c, imgKey).forEach(m => out.push(full ? ipImgTile(g, m, m.title || 'Image', m.caption) : ipImgTile(g, m, ipImgName(c, m), '')));
+  if (rep) slipsAt(c, slipKey).forEach(s => { const r = rep.slips[s.id]; if (r) out.push(ipSlipTile(g, r.html, r.wide, full ? (s.label || s.panel) : ipSlipName(s), full ? [s.at, s.onRequest ? 'only if asked' : ''].filter(Boolean).join(' · ') : '')); });
+  return out.length ? `<div class="iptiles ${cls || ''}">${out.join('')}</div>` : '';
+}
+/* Pull-downs keep their open/closed state across re-renders (e.g. when image copies arrive). */
+function ipPd(key, title, sub, inner, cls){
+  const open = S.ipad && S.ipad.open && S.ipad.open.has(key);
+  return `<details class="ippd ${cls || ''}" data-k="${esc(key)}"${open ? ' open' : ''}><summary><span class="ippd-t">${esc(title)}${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="ippd-b">${inner}</div></details>`;
+}
+const ipCard = (h, inner, cls) => `<section class="ipcard ${cls || ''}">${h ? `<h3>${esc(h)}</h3>` : ''}${inner}</section>`;
+/* Facilitator: same order as the computer sheet; the title appears only here. Debrief guide, setup and each stage are pull-downs. */
+function ipadSheetHtml(c){
+  const st = (STATUS.find(x => x[0] === c.status) || STATUS[0])[1];
+  const meta = [c.caseNo, c.level, c.duration, st].filter(Boolean).map(esc).join(' · ');
+  const roles = String(c.roles || '').trim().split('\n').filter(l => l.trim()).length > 1 ? `<div class="rcols">${fmtHtml(c.roles)}</div>` : fmtHtml(c.roles);
+  const guide = (c.debriefGuide || '').trim() ? guideHtml(c.debriefGuide) : fmtHtml(c.debrief);
+  return `<div class="ipsheet">
+    <section class="ipcard iphead"><h1>${esc(c.title || 'Untitled case')}</h1><div class="ipmeta">${meta}</div>${(c.lleapTheme || '').trim() ? `<div class="ipmeta">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></div>` : ''}${(c.author || '').trim() ? `<div class="ipmeta">Author: ${esc(c.author.trim())}</div>` : ''}</section>
+    ${ipCard('Case summary', fmtHtml(c.summary))}
+    ${ipCard('Objectives', fmtHtml(splitNumbered(c.objective)))}
+    ${ipCard(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', fmtHtml(c.patient) + (slipsAt(c, 'before').length ? '<h4>Pre-op labs</h4>' + ipTiles(c, 'f-pre-labs', '\u0000', 'before', true, 'sm') : ''))}
+    ${ipCard('Learner role & task', fmtHtml(c.learnerBrief) + (imagesFor(c, 'pre').length ? '<h4>Images before the case</h4>' + ipTiles(c, 'f-pre-img', 'pre', '\u0000', true, 'sm') : ''))}
+    ${ipCard('Roles', roles)}
+    ${ipCard('End point', fmtHtml(c.end))}
+    ${ipPd('guide', (c.debriefGuide || '').trim() ? 'Debrief guide' : 'Debrief', 'Themes, reactions, analysis by stage', guide)}
+    ${ipPd('setup', 'Setup', 'Patient, drugs, equipment checklist', setupHtml(c.setup))}
+    <h2 class="ipsec">Scenario progression</h2>
+    <div class="ipinit"><span class="initlab">Initial settings</span>${vitalsChips(c)}${c.vent ? `<span class="initvent">${esc(oneLine(c.vent))}</span>` : ''}</div>
+    ${c.stages.map((x, i) => ipPd('stage:' + x.id, `Stage ${i + 1}` + (x.name && !/^\s*stage\s*\d+\s*$/i.test(x.name) ? ` · ${x.name}` : ''), esc(oneLine(x.trigger || '')), `<div class="ipkv">
+        <b>Event</b><div>${fmtHtml(x.event)}</div>
+        <b>Actions</b><div>${fmtHtml(x.actions)}</div>
+        <b>Cues</b><div>${fmtHtml(x.cues)}</div>
+        <b>LLEAP</b><div class="iplleap">${fmtHtml(x.lleap)}</div>
+        ${imagesFor(c, x.id).length || slipsAt(c, x.id).length ? `<b>Show</b><div>${ipTiles(c, 'f-' + x.id, x.id, x.id, true, 'sm')}</div>` : ''}
+      </div>`, 'ipstage')).join('')}
+    ${hasRefs(c) ? ipCard('References', fmtHtml(c.debrief), 'iprefs') : ''}
+  </div>`;
 }
 /* Index of every case shown in the iPad view (A-Z by title; cases switched off in Edit are left out); tapping one opens it on the Facilitator tab. */
 function ipadIndexRows(){
@@ -2903,35 +2998,56 @@ function ipadIndexRows(){
     .filter(({c}) => !f || [c.caseNo, c.title, c.lleapTheme, c.level, c.author].join(' ').toLowerCase().includes(f))
     .sort((a, b) => String(a.c.title || 'Untitled case').trim().localeCompare(String(b.c.title || 'Untitled case').trim(), undefined, {sensitivity:'base', numeric:true}) || String(a.c.caseNo || '').localeCompare(String(b.c.caseNo || '')));
   if (!rows.length) return '<p class="help ipnone">No case matches.</p>';
+  const n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
   return rows.map(({id, c}) => {
     const st = STATUS.find(x => x[0] === c.status) || STATUS[0];
-    return `<button type="button" class="iprow" data-act="ipadCase" data-id="${esc(id)}" aria-current="${id === S.currentId}">
-      <span class="iprow-t">${esc(c.title || 'Untitled case')}</span>
-      <span class="iprow-m">${c.caseNo ? `<span class="cno">${esc(c.caseNo)}</span>` : ''}${c.lleapTheme ? `<b>${esc(c.lleapTheme)}</b>` : ''}${c.level ? `<span>${esc(c.level)}</span>` : ''}<span class="chip st-${esc(st[0])}">${esc(st[1])}</span></span>
+    const ns = (c.stages || []).length, ni = (c.images || []).length, nl = c.labs && Array.isArray(c.labs.slips) ? c.labs.slips.length : 0;
+    return `<button type="button" class="ipcase" data-act="ipadCase" data-id="${esc(id)}" aria-current="${id === S.currentId}">
+      <span class="ipcase-t">${esc(c.title || 'Untitled case')}</span>
+      ${c.caseNo ? `<span class="ipcase-no">${esc(c.caseNo)}</span>` : ''}
+      ${c.lleapTheme ? `<span class="ipcase-th">LLEAP: <b>${esc(c.lleapTheme)}</b></span>` : ''}
+      <span class="ipcase-ch">${c.level ? `<span class="chip">${esc(c.level)}</span>` : ''}<span class="chip st-${esc(st[0])}">${esc(st[1])}</span></span>
+      <span class="ipcase-n">${n(ns, 'stage')} · ${n(ni, 'image')} · ${n(nl, 'lab slip')}</span>
     </button>`;
   }).join('');
 }
 function ipadIndexHtml(){
   return `<div class="ipindex"><input id="ipSearch" class="search" type="search" placeholder="Search title, case number, LLEAP theme" aria-label="Search cases" value="${esc(S.ipFilter || '')}">
-    <div class="iplist" id="ipList">${ipadIndexRows()}</div></div>`;
+    <div class="ipgrid" id="ipList">${ipadIndexRows()}</div></div>`;
 }
+/* Learner: no case title (it can give the diagnosis away). Role & task, handoff in large type, House rules in full. */
 function ipadLearnerHtml(c){
   const d = learnerDoc(c, 'pre');
-  return `<div class="sheet lsheet"><div><h1>${esc(d.title)}</h1><div class="meta">${esc(d.sub)}</div></div>
-    ${d.blocks.map(b => `<section class="${b.fixed ? 'lrules' : ''}"><h3>${esc(b.h)}</h3>${b.plain ? `<p>${esc(b.text)}</p>` : fmtHtml(b.text)}</section>`).join('')}</div>`;
+  return `<div class="iplearn">${d.blocks.map(b => ipCard(b.h, b.plain ? `<p>${esc(b.text)}</p>` : fmtHtml(b.text), b.fixed ? 'iprules' : /handoff/i.test(b.h) ? 'iphand' : '')).join('')}</div>`;
 }
-/* Every image and lab slip in case order (before the case, then each stage), with no stage headings. */
+/* Images & labs: one chip per moment (before the case, each stage), big tiles with neutral names; tap = full screen, swipe within the group. */
+function ipMediaGroups(c){
+  const rep = c.labs && LABS_READY() ? labReport(c) : null;
+  const cnt = (ik, sk) => imagesFor(c, ik).length + (rep ? slipsAt(c, sk).filter(s => rep.slips[s.id]).length : 0);
+  const g = [{key:'pre', ik:'pre', sk:'before', label:'Before the case'}].concat(c.stages.map((x, i) => ({key:x.id, ik:x.id, sk:x.id, label:'Stage ' + (i + 1)})));
+  const other = {key:'other', ik:'', sk:'', label:'Not scheduled'};
+  g.forEach(x => x.n = cnt(x.ik, x.sk)); other.n = cnt('', '');
+  return other.n ? g.concat([other]) : g;
+}
 function ipadMediaHtml(c){
-  const items = [], rep = c.labs && LABS_READY() ? labReport(c) : null;
-  const add = (imgKey, slipKey) => {
-    imagesFor(c, imgKey).forEach(m => items.push(`<figure class="ipfig" tabindex="0"><figcaption><b>${esc(m.title || 'Image')}</b>${m.caption ? `<span>${esc(m.caption)}</span>` : ''}</figcaption><div class="ipz"><img src="${esc(imgSrc(m.id))}" alt="${esc(m.title || '')}" loading="lazy"></div></figure>`));
-    if (rep) slipsAt(c, slipKey).forEach(s => { const r = rep.slips[s.id]; if (r) items.push(`<figure class="ipfig${r.wide ? ' wide' : ''}" tabindex="0"><figcaption><b>${esc(s.label || s.panel)}</b></figcaption><div class="ipz slipz">${r.html}</div></figure>`); });
-  };
-  add('pre', 'before');
-  c.stages.forEach(st => add(st.id, st.id));
-  add('', '');
-  return items.length ? `<div class="ipmedia">${items.join('')}</div><p class="help ipnote">Tap an image or slip to open it full screen; pinch to zoom.</p>`
-    : '<div class="empty"><h1>No images or lab slips yet</h1><p>Add images in Learner › Imaging and lab slips in LabGen.</p></div>';
+  const gs = ipMediaGroups(c);
+  if (!gs.some(x => x.n)) return '<div class="empty"><h1>No images or lab slips yet</h1><p>Add images in Learner › Imaging and lab slips in LabGen.</p></div>';
+  let cur = gs.find(x => x.key === S.ipad.mg);
+  if (!cur || !cur.n) cur = gs.find(x => x.n);
+  S.ipad.mg = cur.key;
+  return `<div class="ipchips" role="group" aria-label="When to show">${gs.map(x => `<button type="button" data-act="ipGroup" data-k="${esc(x.key)}" aria-pressed="${x.key === cur.key}"${x.n ? '' : ' disabled'}>${esc(x.label)}<i>${x.n}</i></button>`).join('')}</div>
+    ${ipTiles(c, 'm-' + cur.key, cur.ik, cur.sk, false, 'lg')}
+    <p class="help ipnote">Tap to open full screen. Swipe for the next one; pinch to zoom.</p>`;
+}
+/* Full-screen gallery on top of the zoom viewer. */
+function galShow(g, i){
+  const list = GAL.get(g); if (!list || !list.length) return;
+  i = (i + list.length) % list.length; S.gal = {g, i};
+  const it = list[i];
+  openZoom(it.kind === 'img' ? `<img src="${esc(it.src)}" alt="">` : `<div class="slipz">${it.html}</div>`);
+  const el = $('#izoom');
+  el.insertAdjacentHTML('afterbegin', `<div class="izhead"><b>${esc(it.label)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ''}</div>`);
+  if (list.length > 1) el.insertAdjacentHTML('beforeend', `<button type="button" class="iznav prev" data-act="galPrev" aria-label="Previous">‹</button><button type="button" class="iznav next" data-act="galNext" aria-label="Next">›</button><div class="izfoot">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} of ${list.length}</span></div>`);
 }
 /* Full-screen viewer with pinch zoom (two fingers), pan when zoomed, double-tap to toggle 2.5x. */
 const ZM = {s:1, x:0, y:0, pts:new Map(), start:null, lastTap:0};
@@ -2944,7 +3060,10 @@ function openZoom(html){
   st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); ZM.pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); zoomStart();
     if (ZM.pts.size === 1) { const now = Date.now(); if (now - ZM.lastTap < 300) { ZM.s = ZM.s > 1 ? 1 : 2.5; if (ZM.s === 1) { ZM.x = 0; ZM.y = 0; } zoomApply(); } ZM.lastTap = now; } });
   st.addEventListener('pointermove', e => { if (!ZM.pts.has(e.pointerId)) return; ZM.pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); zoomMove(); });
-  const up = e => { ZM.pts.delete(e.pointerId); zoomStart(); };
+  const up = e => {
+    const st0 = ZM.start && ZM.start.p && ZM.start.p[0];
+    if (S.gal && ZM.s === 1 && ZM.pts.size === 1 && st0) { const dx = e.clientX - st0.x, dy = e.clientY - st0.y; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ZM.pts.delete(e.pointerId); galShow(S.gal.g, S.gal.i + (dx < 0 ? 1 : -1)); return; } }
+    ZM.pts.delete(e.pointerId); zoomStart(); };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
   st.addEventListener('wheel', e => { e.preventDefault(); ZM.s = Math.min(6, Math.max(1, ZM.s * (e.deltaY < 0 ? 1.1 : 0.9))); if (ZM.s === 1) { ZM.x = 0; ZM.y = 0; } zoomApply(); }, {passive:false});
 }
@@ -2961,7 +3080,8 @@ function zoomMove(){
   zoomApply();
 }
 function zoomApply(){ const c = $('#izc'); if (c) c.style.transform = `translate(${ZM.x}px, ${ZM.y}px) scale(${ZM.s})`; }
-function closeZoom(){ const el = $('#izoom'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+function closeZoom(){ S.gal = null; const el = $('#izoom'); if (el) { el.hidden = true; el.innerHTML = ''; } }
+document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d || !d.classList || !d.classList.contains('ippd')) return; S.ipad.open = S.ipad.open || new Set(); if (d.open) S.ipad.open.add(d.dataset.k); else S.ipad.open.delete(d.dataset.k); }, true);
 /* Clicks while the iPad view or its PIN box is open. Returns true when handled; in the iPad view every other button is ignored so nothing in the builder can be reached. */
 function ipadClick(e){
   const b = e.target.closest('button');
@@ -2972,12 +3092,15 @@ function ipadClick(e){
     return true;
   }
   if (b && b.dataset.act === 'zoomClose') { closeZoom(); return true; }
+  if (b && (b.dataset.act === 'galPrev' || b.dataset.act === 'galNext') && S.gal) { galShow(S.gal.g, S.gal.i + (b.dataset.act === 'galNext' ? 1 : -1)); return true; }
   /* Images shown from their database copy are data: links, which iPad Safari will not open in a new tab: open them in the zoom viewer instead. */
   const dl = !S.ipad && e.target.closest('a[href^="data:"]'); if (dl) { e.preventDefault(); openZoom(`<img src="${esc(dl.getAttribute('href'))}" alt="">`); return true; }
   if (!S.ipad) return false;
   if (b && b.dataset.act === 'ipadTab') { S.ipad.tab = b.dataset.tab; closeZoom(); renderIpad(); window.scrollTo(0, 0); return true; }
+  if (b && b.dataset.act === 'ipShow') { galShow(b.dataset.g, +b.dataset.i); return true; }
+  if (b && b.dataset.act === 'ipGroup') { S.ipad.mg = b.dataset.k; renderIpad(); return true; }
   if (b && b.dataset.act === 'ipadExit') { S.pinMode = 'exit'; renderPin(); return true; }
-  if (b && b.dataset.act === 'ipadCase') { const id = b.dataset.id; S.ipad.tab = 'sheet'; openCase(id).then(() => { if (S.ipad) { renderIpad(); window.scrollTo(0, 0); } }); return true; }
+  if (b && b.dataset.act === 'ipadCase') { const id = b.dataset.id; S.ipad.tab = 'sheet'; S.ipad.open = new Set(); S.ipad.mg = null; openCase(id).then(() => { if (S.ipad) { renderIpad(); window.scrollTo(0, 0); } }); return true; }
   const mini = e.target.closest('.imgmini'); if (mini) { e.preventDefault(); const im = mini.querySelector('img'); if (im) openZoom(`<img src="${esc(im.getAttribute('src'))}" alt="">`); return true; }
   const fig = e.target.closest('.ipfig'); if (fig && !e.target.closest('#izoom')) { const z = fig.querySelector('.ipz'); if (z) openZoom(z.classList.contains('slipz') ? `<div class="slipz">${z.innerHTML}</div>` : z.innerHTML); return true; }
   return !!b;
@@ -2986,6 +3109,7 @@ document.addEventListener('keydown', e => {
   if (e.target && e.target.id === 'pinIn' && e.key === 'Enter') { e.preventDefault(); pinOk(); }
   else if (e.key === 'Escape' && S.pinMode) { S.pinMode = null; renderPin(); }
   else if (e.key === 'Escape' && S.ipad) closeZoom();
+  else if (S.gal && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) galShow(S.gal.g, S.gal.i + (e.key === 'ArrowRight' ? 1 : -1));
 });
 
 /* ---------- learner handout ---------- */

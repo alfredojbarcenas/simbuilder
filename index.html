@@ -276,7 +276,8 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgrow{display:flex;gap:10px;flex-wrap:wrap}
 .ipadsw{display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:600;padding:4px 10px;cursor:pointer}
 .hosw{padding:0 0 8px}
-.ipsw{padding:0 0 10px;font-size:17px}.ipsw input{width:51px;height:31px;border-radius:16px}.ipsw input::after{width:27px;height:27px}.ipsw input:checked::after{transform:translateX(20px)}
+.iphocard{position:relative}.iphocard>h3{padding-right:200px}
+.ipsw{position:absolute;top:12px;right:16px;padding:0;font-size:17px}.ipsw input{width:51px;height:31px;border-radius:16px}.ipsw input::after{width:27px;height:27px}.ipsw input:checked::after{transform:translateX(20px)}
 .ipadsw input{appearance:none;-webkit-appearance:none;width:40px;height:22px;margin:0;border-radius:11px;background:#c3cbd3;position:relative;cursor:pointer;flex:none;transition:background .15s;border:0}
 .ipadsw input::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
 .ipadsw input:checked{background:#1f7a4d}
@@ -2973,7 +2974,7 @@ function ipadSheetHtml(c){
     <section class="ipcard iphead"><h1>${esc(c.title || 'Untitled case')}</h1><div class="ipmeta">${meta}</div>${(c.lleapTheme || '').trim() ? `<div class="ipmeta">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></div>` : ''}${(c.author || '').trim() ? `<div class="ipmeta">Author: ${esc(c.author.trim())}</div>` : ''}</section>
     ${ipCard('Case summary', fmtHtml(c.summary))}
     ${ipCard('Objectives', fmtHtml(splitNumbered(c.objective)))}
-    ${ipCard(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', (S.canWrite ? `<label class="ipadsw hosw ipsw"><input type="checkbox" role="switch" id="f-handoffShow" ${c.handoff === 'verbal' ? '' : 'checked'}> Show to learner</label>` : '') + fmtHtml(c.patient) + (slipsAt(c, 'before').length ? '<h4>Pre-op labs</h4>' + ipTiles(c, 'f-pre-labs', '\u0000', 'before', true, 'sm') : ''))}
+    ${ipCard(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', (S.canWrite ? `<label class="ipadsw hosw ipsw"><input type="checkbox" role="switch" id="f-handoffShow" ${c.handoff === 'verbal' ? '' : 'checked'}> Show to learner</label>` : '') + fmtHtml(c.patient) + (slipsAt(c, 'before').length ? '<h4>Pre-op labs</h4>' + ipTiles(c, 'f-pre-labs', '\u0000', 'before', true, 'sm') : ''), S.canWrite ? 'iphocard' : '')}
     ${ipCard('Learner role & task', fmtHtml(c.learnerBrief) + (imagesFor(c, 'pre').length ? '<h4>Images before the case</h4>' + ipTiles(c, 'f-pre-img', 'pre', '\u0000', true, 'sm') : ''))}
     ${ipCard('Roles', roles)}
     ${ipCard('End point', fmtHtml(c.end))}

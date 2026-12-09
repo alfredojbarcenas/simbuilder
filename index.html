@@ -269,7 +269,8 @@ textarea.mono{overflow:auto;resize:vertical}
 .imgs{display:flex;flex-direction:column;gap:12px}
 .imgc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
 .imgt{display:flex;align-items:center;justify-content:center;background:#000;border-radius:6px;overflow:hidden;min-height:140px;max-height:220px}
-.imgt img{max-width:100%;max-height:220px;object-fit:contain;display:block}
+.imgt img,.imgt video{max-width:100%;max-height:220px;object-fit:contain;display:block}
+.imgt{position:relative}.vtag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:600;padding:2px 6px;border-radius:4px}
 .imgx{color:#ccc;font-size:12.5px;padding:12px;text-align:center}
 .imgf{display:flex;flex-direction:column;gap:10px;min-width:0}
 .imgtools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -286,7 +287,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .ipadsw input:disabled{opacity:.5;cursor:default}
 .imgfail{display:flex;align-items:center;justify-content:center;min-height:90px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line);border-radius:8px;text-align:center}
 .imgmini{display:flex;flex-direction:column;gap:4px;width:120px;text-decoration:none;color:var(--ink);font-size:12.5px}
-.imgmini img{width:120px;height:80px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
+.imgmini img,.imgmini video{width:120px;height:80px;object-fit:cover;border-radius:6px;background:#000;border:1px solid var(--line)}
 .imgnote{font-size:13.5px;margin-top:6px!important;color:var(--muted)}
 @media (max-width:760px){.imgc{grid-template-columns:1fr}}
 .target{font-size:14px;padding:8px 12px;border-radius:var(--r);background:var(--accent-soft);align-self:flex-start}
@@ -443,7 +444,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .iptile{display:flex;flex-direction:column;padding:0;background:var(--ipcard);border:1px solid var(--ipline);border-radius:12px;overflow:hidden;cursor:zoom-in;text-align:left;color:var(--ink);font:inherit}
 .ipt-im{display:flex;align-items:center;justify-content:center;height:220px;background:#11161b;overflow:hidden}
 .iptiles.sm .ipt-im{height:110px}
-.ipt-im img{width:100%;height:100%;object-fit:cover;display:block}
+.ipt-im img,.ipt-im video{width:100%;height:100%;object-fit:cover;display:block}
 .ipt-slip{background:#fff;align-items:flex-start;justify-content:center}
 .ipt-slipin{zoom:.6;pointer-events:none;padding-top:6px}.ipt-slipin.wide{zoom:.42}
 .iptiles.sm .ipt-slipin{zoom:.3}.iptiles.sm .ipt-slipin.wide{zoom:.2}
@@ -493,6 +494,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .izclose{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;min-height:48px;min-width:96px;justify-content:center;font-size:16px}
 .izstage{position:absolute;inset:0;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
 .izc{transform-origin:center center;will-change:transform}
+.izc video{display:block;max-width:96vw;max-height:90vh;width:auto;height:auto;pointer-events:none}
 .izc img{display:block;max-width:96vw;max-height:90vh;width:auto;height:auto}
 .izc .slipz{zoom:1}.izc .slip{width:auto;max-width:min(94vw,780px);margin:0}
 .izc .slip:not(.wide){width:min(94vw,540px)}
@@ -2461,7 +2463,7 @@ function normalize(c){
   o.imagesNeeded = typeof o.imagesNeeded === 'string' ? o.imagesNeeded : jstr(o.imagesNeeded);
   o.imagesDone = Array.isArray(o.imagesDone) ? o.imagesDone.map(String) : [];
   o.labs = o.labs ? normLabs(o.labs, o.stages) : null;
-  o.images = Array.isArray(o.images) ? o.images.filter(m => m && m.id).map(m => ({id:String(m.id), title:String(m.title || ''), caption:String(m.caption || ''), at:String(m.at == null ? 'pre' : m.at)})) : [];
+  o.images = Array.isArray(o.images) ? o.images.filter(m => m && m.id).map(m => Object.assign({id:String(m.id), title:String(m.title || ''), caption:String(m.caption || ''), at:String(m.at == null ? 'pre' : m.at)}, m.type ? {type:String(m.type)} : {})) : [];
   return o;
 }
 
@@ -2832,7 +2834,7 @@ function setupHtml(text){
 }
 function imgLine(c, at, thumbs){
   const ms = imagesFor(c, at); if (!ms.length) return '';
-  if (thumbs) return `<div class="imgrow">${ms.map(m => `<a class="imgmini" href="${esc(imgSrc(m.id))}" target="_blank" rel="noopener"><img src="${esc(imgSrc(m.id))}" alt="" loading="lazy"><span>${esc(m.title || 'untitled')}</span></a>`).join('')}</div>`;
+  if (thumbs) return `<div class="imgrow">${ms.map(m => `<a class="imgmini" href="${esc(imgSrc(m.id))}" target="_blank" rel="noopener" data-vid="${isVid(m) ? 1 : ''}">${mediaTag(m)}<span>${esc(m.title || 'untitled')}</span></a>`).join('')}</div>`;
   return `<p class="imgnote"><b>Images before the case:</b> ${esc(ms.map(m => m.title || 'untitled').join(', '))}</p>`;
 }
 /* Objectives always show as a numbered list (1. 2. 3.) on the facilitator sheet and Word, whatever way they were typed:
@@ -2955,8 +2957,8 @@ const GAL = new Map();
 function galAdd(g, item){ if (!GAL.has(g)) GAL.set(g, []); const list = GAL.get(g); list.push(item); return list.length - 1; }
 /* m = case image. label/sub: what the tile shows (full title on the Facilitator tab, neutral on Images & labs). */
 function ipImgTile(g, m, label, sub){
-  const i = galAdd(g, {kind:'img', src:imgSrc(m.id), label, sub});
-  return `<button type="button" class="iptile" data-act="ipShow" data-g="${esc(g)}" data-i="${i}"><span class="ipt-im"><img src="${esc(imgSrc(m.id))}" alt="" loading="lazy"></span><span class="ipt-cap"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button>`;
+  const i = galAdd(g, {kind:isVid(m) ? 'vid' : 'img', src:imgSrc(m.id), m, label, sub});
+  return `<button type="button" class="iptile" data-act="ipShow" data-g="${esc(g)}" data-i="${i}"><span class="ipt-im">${mediaTag(m)}</span><span class="ipt-cap"><b>${esc(label)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span></button>`;
 }
 function ipSlipTile(g, html, wide, label, sub){
   const i = galAdd(g, {kind:'slip', html, wide, label, sub});
@@ -3059,7 +3061,7 @@ function galShow(g, i){
   const list = GAL.get(g); if (!list || !list.length) return;
   i = (i + list.length) % list.length; S.gal = {g, i};
   const it = list[i];
-  openZoom(it.kind === 'img' ? `<img src="${esc(it.src)}" alt="">` : `<div class="slipz">${it.html}</div>`);
+  openZoom(it.kind === 'img' ? `<img src="${esc(it.src)}" alt="">` : it.kind === 'vid' ? mediaTag(it.m) : `<div class="slipz">${it.html}</div>`);
   const el = $('#izoom');
   el.insertAdjacentHTML('afterbegin', `<div class="izhead"><b>${esc(it.label)}</b>${it.sub ? `<span>${esc(it.sub)}</span>` : ''}</div>`);
   if (list.length > 1) el.insertAdjacentHTML('beforeend', `<button type="button" class="iznav prev" data-act="galPrev" aria-label="Previous">‹</button><button type="button" class="iznav next" data-act="galNext" aria-label="Next">›</button><div class="izfoot">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}<span>${i + 1} of ${list.length}</span></div>`);
@@ -3128,7 +3130,7 @@ function ipadClick(e){
   if (b && b.dataset.act === 'zoomClose') { closeZoom(); return true; }
   if (b && (b.dataset.act === 'galPrev' || b.dataset.act === 'galNext') && S.gal) { galShow(S.gal.g, S.gal.i + (b.dataset.act === 'galNext' ? 1 : -1)); return true; }
   /* Images shown from their database copy are data: links, which iPad Safari will not open in a new tab: open them in the zoom viewer instead. */
-  const dl = !S.ipad && e.target.closest('a[href^="data:"]'); if (dl) { e.preventDefault(); openZoom(`<img src="${esc(dl.getAttribute('href'))}" alt="">`); return true; }
+  const dl = !S.ipad && e.target.closest('a[href^="data:"], a[href^="blob:"], a.imgmini[data-vid="1"], a.imgt'); if (dl && (dl.querySelector('video') || /^(data|blob):/.test(dl.getAttribute('href')))) { e.preventDefault(); const v = dl.querySelector('video'); openZoom(v ? v.outerHTML : `<img src="${esc(dl.getAttribute('href'))}" alt="">`); return true; }
   if (!S.ipad) return false;
   if (b && b.dataset.act === 'ipadTab') { S.ipad.tab = b.dataset.tab; closeZoom(); renderIpad(); window.scrollTo(0, 0); return true; }
   if (b && b.dataset.act === 'ipShow') { galShow(b.dataset.g, +b.dataset.i); return true; }
@@ -3218,6 +3220,13 @@ function imgNeedHtml(c){
     </div>`;
 }
 const IMG_TYPES = ['image/png','image/jpeg','image/webp','image/gif'];
+const VID_TYPES = ['video/mp4','video/quicktime','video/webm','video/x-m4v'];
+const isVid = m => /^video\//.test((m && m.type) || '');
+/* One tag for every image or video: videos play like a GIF (start by themselves, loop, silent, no controls, stay in place on iPad). */
+const mediaTag = (m, alt) => isVid(m)
+  ? `<video src="${esc(imgSrc(m.id))}" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback aria-label="${esc(alt || m.title || 'Case video')}"></video>`
+  : `<img src="${esc(imgSrc(m.id))}" alt="${esc(alt || '')}" loading="lazy">`;
+const COPY_RAW_MAX = 8 * 1024 * 1024, CHUNK = 700000;
 /* Image URLs: use the display URL the platform gives for this view (assets.list / upload), which can differ from
    "/_blob/<id>" on devices whose browser sends the artifact no cookies (iPad, iOS app); fall back to "/_blob/<id>". */
 const ASSET_URLS = new Map();
@@ -3244,6 +3253,37 @@ async function compressImage(blob){
     return out && out.data.length <= COPY_LIMIT ? out : null;
   } catch(e){ return null; } finally { URL.revokeObjectURL(url); }
 }
+/* v64: videos and GIFs are copied whole (up to COPY_RAW_MAX), split over several db docs: imgcopies/<id> = {kind:'chunks', type, n, size}, imgcopies/<id>__<k> = {d}. */
+const b64of = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+async function saveRawCopy(id, blob){
+  if (!S.db || !S.canWrite || window.__SIM_DEMO || !blob || blob.size > COPY_RAW_MAX) return false;
+  try {
+    const b = await b64of(blob), n = Math.ceil(b.length / CHUNK) || 1;
+    for (let k = 0; k < n; k++) await S.db.doc('imgcopies/' + id + '__' + k).set({d: b.slice(k * CHUNK, (k + 1) * CHUNK)});
+    await S.db.doc('imgcopies/' + id).set({kind:'chunks', type: blob.type || 'application/octet-stream', n, size: blob.size, at: Date.now()});
+    IMG_COPIES.set(id, URL.createObjectURL(blob)); return true;
+  } catch(e){ return false; }
+}
+async function loadRawCopy(id, meta){
+  const parts = [];
+  for (let k = 0; k < meta.n; k++) { const d = await S.db.doc('imgcopies/' + id + '__' + k).get(); const v = d && d.exists && (typeof d.data === 'function' ? d.data() : d.data); if (!v || typeof v.d !== 'string') return false; parts.push(v.d); }
+  const bin = atob(parts.join('')), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  IMG_COPIES.set(id, URL.createObjectURL(new Blob([u8], {type: meta.type}))); return true;
+}
+async function deleteCopy(id){
+  if (!S.db) return;
+  try { const d = await S.db.doc('imgcopies/' + id).get(); const v = d && d.exists && (typeof d.data === 'function' ? d.data() : d.data);
+    if (v && v.kind === 'chunks') for (let k = 0; k < v.n; k++) { try { await S.db.doc('imgcopies/' + id + '__' + k).delete(); } catch(e){} } } catch(e){}
+  try { await S.db.doc('imgcopies/' + id).delete(); } catch(e){}
+  const u = IMG_COPIES.get(id); if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); IMG_COPIES.delete(id);
+}
+/* Copy for the iPad: videos and GIFs whole (when small enough), other images compressed to JPEG. */
+async function saveCopyFor(id, blob){
+  const t = blob && blob.type || '';
+  if (/^video\//.test(t)) return saveRawCopy(id, blob);
+  if (t === 'image/gif' && blob.size <= COPY_RAW_MAX) return saveRawCopy(id, blob);
+  return saveImgCopy(id, blob);
+}
 async function saveImgCopy(id, blob){
   if (!S.db || !S.canWrite || window.__SIM_DEMO) return false;
   const c = await compressImage(blob); if (!c) return false;
@@ -3259,12 +3299,13 @@ async function ensureImgCopies(c){
     try {
       const d = await S.db.doc('imgcopies/' + id).get();
       const data = d && d.exists && (typeof d.data === 'function' ? d.data() : d.data);
+      if (data && data.kind === 'chunks' && await loadRawCopy(id, data)) { got = true; continue; }
       if (data && data.data) { IMG_COPIES.set(id, data.data); got = true; continue; }
     } catch(e){}
     if (!S.canWrite) continue;
     try {
       const r = await fetch(ASSET_URLS.get(id) || ('/_blob/' + id), {credentials:'include'});
-      if (r.ok) { const b = await r.blob(); if (/^image\//.test(b.type) && await saveImgCopy(id, b)) got = true; }
+      if (r.ok) { const b = await r.blob(); if (/^(image|video)\//.test(b.type) && await saveCopyFor(id, b)) got = true; }
     } catch(e){}
   }
   if (got && S.draft && S.draft === c) renderMain();
@@ -3302,11 +3343,11 @@ function renderImaging(){
   return `<div class="sec">
       ${fieldHtml('imagesNeeded','Images to prepare','imagesNeeded',c.imagesNeeded,{rows:3,noTbc:true,cls:'mono-f'})}
       <div class="imgbar">
-        ${canUp ? `<label class="btn primary" for="imgFile">${S.uploading ? 'Uploading…' : 'Upload images'}</label><input type="file" id="imgFile" accept="${IMG_TYPES.join(',')}" multiple hidden ${S.uploading ? 'disabled' : ''}>` : ''}
-        <span class="help">${canUp ? 'JPG, PNG, WebP or GIF, up to 20 MB each.' : S.canWrite ? 'Uploading needs Editor access to this app. Ask the owner.' : 'View only.'} <b>De-identified or public-domain images only.</b></span>
+        ${canUp ? `<label class="btn primary" for="imgFile">${S.uploading ? 'Uploading…' : 'Upload images or videos'}</label><input type="file" id="imgFile" accept="${IMG_TYPES.concat(VID_TYPES).join(',')},.mov,.mp4,.m4v" multiple hidden ${S.uploading ? 'disabled' : ''}>` : ''}
+        <span class="help">${canUp ? 'Images (JPG, PNG, WebP, GIF) or short videos (MP4, MOV) up to 20 MB each. Videos loop silently like a GIF; keep them under 8 MB to play on the iPad.' : S.canWrite ? 'Uploading needs Editor access to this app. Ask the owner.' : 'View only.'} <b>De-identified or public-domain images only.</b></span>
       </div>
       ${imgs.length ? `<div class="imgs">${imgs.map((m,i) => `<div class="imgc">
-        <a class="imgt" href="${imgSrc(esc(m.id))}" target="_blank" rel="noopener"><img src="${imgSrc(esc(m.id))}" alt="${esc(m.title || 'Case image')}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'imgx',textContent:'Image not available'}))"></a>
+        <a class="imgt" href="${imgSrc(esc(m.id))}" target="_blank" rel="noopener">${isVid(m) ? mediaTag(m) + '<span class="vtag">Video</span>' : `<img src="${imgSrc(esc(m.id))}" alt="${esc(m.title || 'Case image')}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'imgx',textContent:'Image not available'}))">`}</a>
         <div class="imgf">
           <div class="field"><label class="lab" for="im-t-${i}">Title</label><input type="text" id="im-t-${i}" data-path="images.${i}.title" value="${esc(m.title)}" placeholder="e.g. Chest X-ray" ${dis}></div>
           <div class="field"><label class="lab" for="im-c-${i}">Learner caption</label><textarea id="im-c-${i}" data-path="images.${i}.caption" rows="2" placeholder="What the learner is told with it, e.g. Portable CXR taken now. Never give away the answer." ${dis}>${esc(m.caption)}</textarea></div>
@@ -3327,14 +3368,16 @@ async function uploadImages(files){
   const list = [...files], id0 = S.currentId; let ok = 0;
   S.uploading = true; renderLearner();
   for (const f of list) {
-    if (!IMG_TYPES.includes(f.type)) { toast(f.name + ': use JPG, PNG, WebP or GIF.'); continue; }
+    const vid = VID_TYPES.includes(f.type);
+    if (!IMG_TYPES.includes(f.type) && !vid) { toast(f.name + ': use JPG, PNG, WebP, GIF, MP4 or MOV.'); continue; }
     if (f.size > 20 * 1024 * 1024) { toast(f.name + ' is over 20 MB.'); continue; }
     try {
       const r = await S.assets.upload(f, {type:f.type});
       if (r && r.id && r.url) ASSET_URLS.set(r.id, r.url);
-      if (r && r.id) await saveImgCopy(r.id, f);
+      const copied = r && r.id ? await saveCopyFor(r.id, f) : false;
+      if (vid && !copied && f.size > COPY_RAW_MAX) toast(f.name + ' is over 8 MB: it plays on a computer, but may not play on the iPad. Trim it to a few seconds.');
       if (S.currentId !== id0) break;
-      S.draft.images = (S.draft.images || []).concat([{id:r.id, title:f.name.replace(/\.[^.]+$/, ''), caption:'', at:'pre'}]);
+      S.draft.images = (S.draft.images || []).concat([Object.assign({id:r.id, title:f.name.replace(/\.[^.]+$/, ''), caption:'', at:'pre'}, {type:f.type})]);
       ok++; changed();
     } catch(e) {
       const c = e && e.code;
@@ -3344,14 +3387,14 @@ async function uploadImages(files){
   }
   S.uploading = false;
   if (S.view === 'learner') renderLearner();
-  if (ok) toast(ok + ' image' + (ok===1?'':'s') + ' added');
+  if (ok) toast(ok + ' file' + (ok===1?'':'s') + ' added');
 }
 async function removeImage(i){
   const imgs = S.draft.images || [], m = imgs[i]; if (!m) return;
   S.draft.images = imgs.filter((_, k) => k !== i); S.confirmImg = null;
   changed(); renderLearner();
-  if (S.assets && !imgRefCount(m.id, S.currentId)) { try { await S.assets.delete(m.id); } catch(e){} try { if (S.db) await S.db.doc('imgcopies/' + m.id).delete(); IMG_COPIES.delete(m.id); } catch(e){} }
-  toast('Image removed');
+  if (S.assets && !imgRefCount(m.id, S.currentId)) { try { await S.assets.delete(m.id); } catch(e){} try { await deleteCopy(m.id); } catch(e){} }
+  toast(isVid(m) ? 'Video removed' : 'Image removed');
 }
 function renderLearner(){
   const c = S.draft, v = $('#view'), mode = S.learnerMode;
@@ -4518,7 +4561,7 @@ async function deleteCase(){
   try {
     await S.db.doc('cases/' + id).delete();
     S.cases.delete(id);
-    if (S.assets) for (const a of imgs) { if (!imgRefCount(a, id)) { try { await S.assets.delete(a); } catch(e){} try { if (S.db) await S.db.doc('imgcopies/' + a).delete(); } catch(e){} } } S.currentId = null; S.draft = null; S.confirmDel = false;
+    if (S.assets) for (const a of imgs) { if (!imgRefCount(a, id)) { try { await S.assets.delete(a); } catch(e){} try { await deleteCopy(a); } catch(e){} } } S.currentId = null; S.draft = null; S.confirmDel = false;
     const next = sortedCases()[0]; if (next) await openCase(next.id); else { renderList(); renderMain(); }
     toast('Case deleted');
   } catch(e){ toast('Could not delete the case. Try again.'); }
@@ -4596,7 +4639,7 @@ function buildDocument(c){
     return title + `<w:tbl><w:tblPr><w:tblW w:w="${tot}" w:type="dxa"/><w:tblLayout w:type="fixed"/>
       <w:tblBorders><w:top ${border}/><w:left ${border}/><w:bottom ${border}/><w:right ${border}/><w:insideH ${border}/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr>
       <w:tblGrid><w:gridCol w:w="${LW}"/><w:gridCol w:w="${BW}"/></w:tblGrid>
-      ${srow('Patient / clinical event', s.event, 'FFFFFF')}${srow('Expected learner actions', s.actions, 'FFFFFF')}${srow('Facilitator cues', s.cues, 'FFFFFF')}${srow('LLEAP & physical actions', s.lleap, 'F5F6F7')}${imgs.length ? srow('Images to show', imgs.map(m => '- ' + (m.title || 'untitled') + (m.caption ? ': ' + oneLine(m.caption) : '')).join('\n'), 'FFFFFF') : ''}</w:tbl>`;
+      ${srow('Patient / clinical event', s.event, 'FFFFFF')}${srow('Expected learner actions', s.actions, 'FFFFFF')}${srow('Facilitator cues', s.cues, 'FFFFFF')}${srow('LLEAP & physical actions', s.lleap, 'F5F6F7')}${imgs.length ? srow('Images to show', imgs.map(m => '- ' + (m.title || 'untitled') + (isVid(m) ? ' (video)' : '') + (m.caption ? ': ' + oneLine(m.caption) : '')).join('\n'), 'FFFFFF') : ''}</w:tbl>`;
   };
   const initLine = para(runs('Initial settings:  ', {b:true, sz:20, color:'1D5E8C'}) + runs(vl || 'TBC', {sz:20}) + (c.vent ? runs('   ·   ' + oneLine(c.vent), {sz:20, color:'566472'}) : ''), {after:60});
   const table = c.stages.map((s, i) => stageDoc(s, i) + labDocFor(c, s.id)).join('') + labDocFor(c, '');
@@ -4625,7 +4668,7 @@ function buildDocument(c){
     labeled('Objective', splitNumbered(c.objective)),
     labeled(c.handoff === 'verbal' ? 'Patient handoff · spoken by the provider in the room' : 'Patient handoff', c.patient),
     labDocFor(c, 'before'),
-    labeled('Learner role & task', c.learnerBrief + (imagesFor(c, 'pre').length ? '\nImages before the case: ' + imagesFor(c, 'pre').map(m => m.title || 'untitled').join(', ') : '')),
+    labeled('Learner role & task', c.learnerBrief + (imagesFor(c, 'pre').length ? '\nImages before the case: ' + imagesFor(c, 'pre').map(m => (m.title || 'untitled') + (isVid(m) ? ' (video)' : '')).join(', ') : '')),
     rolesDoc,
     labeled('End point', c.end),
     debriefDoc(c),
@@ -4930,7 +4973,7 @@ try { const cs = JSON.parse(ls.get('simcase:collapsed') || '[]'); if (Array.isAr
 if (ls.get('simcase:tips') === 'off') { document.body.classList.add('tips-off'); $('#tipsBtn').textContent = 'Show tips'; }
 document.addEventListener('error', e => {
   const im = e.target;
-  if (!im || im.tagName !== 'IMG' || im.dataset.failed) return;
+  if (!im || (im.tagName !== 'IMG' && im.tagName !== 'VIDEO') || im.dataset.failed) return;
   im.dataset.failed = '1';
   const box = document.createElement('span'); box.className = 'imgfail';
   box.textContent = 'Image could not load on this device. Open it on a computer, or re-upload it from here.';

@@ -473,6 +473,14 @@ textarea.mono{overflow:auto;resize:vertical}
 .ipnone{font-size:17px}
 @media (orientation:landscape){.ipbody{max-width:1240px}.ipgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.iptiles:not(.sm){grid-template-columns:repeat(3,minmax(0,1fr))}.ip-learner{max-width:1000px}}
 @media (max-width:640px){.ipgrid,.iptiles:not(.sm){grid-template-columns:1fr}.ippd-b{padding-left:20px}.ipkv{grid-template-columns:1fr}}
+.ipbody{overflow-wrap:anywhere;word-break:normal}
+.ipbody .ipcard,.ipbody .ippd,.ipbody .iptile,.ipbody .ipcase,.ipbody .ipinit,.ipkv>*{min-width:0;max-width:100%}
+.ipcase,.ipcase>span,.iptile,.ipt-cap,.ipchips button{white-space:normal;overflow-wrap:anywhere}
+.ipgrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.app.ipad #ipSearch{display:block!important;width:100%}
+.ipexit{white-space:nowrap;min-width:0;flex:none}
+.iptabs{min-width:0}.iptabs button{min-width:0;white-space:normal;line-height:1.15;overflow-wrap:normal}
+@media (max-width:640px){.ipbar{flex-wrap:wrap;gap:6px 10px}.iptabs{order:2;flex:1 0 100%}.ipbar>.ipexit:first-of-type{margin-left:auto}.iptabs button{font-size:14px;padding:0 4px}}
 .izhead{position:absolute;top:max(12px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:130px;z-index:2;color:#fff;font-size:19px}
 .izhead span{display:block;font-size:14px;color:#aeaeb2}
 .iznav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:56px;height:56px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:34px;line-height:1;cursor:pointer}
@@ -494,6 +502,7 @@ textarea.mono{overflow:auto;resize:vertical}
 #pinIn{font-size:30px;letter-spacing:14px;text-align:center;min-height:58px;width:100%}
 .pin-err{color:var(--danger);min-height:1.3em;margin:0}
 .ipin-acts{display:flex;gap:10px;justify-content:flex-end}.ipin-acts .btn{min-height:48px;min-width:96px;justify-content:center;font-size:16px}
+.nofs [data-act="fsToggle"]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 
@@ -526,6 +535,7 @@ textarea.mono{overflow:auto;resize:vertical}
       <span class="save" id="saveState"></span>
       <span class="spacer"></span>
       <button class="btn ghost small" id="tipsBtn" type="button">Hide tips</button>
+      <button class="btn ghost small" id="fsBtn" type="button" data-act="fsToggle" aria-pressed="false" title="Fill the whole screen (press again or Esc to leave)">Full screen</button>
       <button class="btn" id="ipadBtn" type="button" title="Read-only view for the iPad: Facilitator, Learner, Images & labs">iPad view</button>
       <button class="btn" id="exportBtn" type="button">Export to Word</button>
     </div>
@@ -2933,6 +2943,7 @@ function renderIpad(){
   /* No case title in the bar: it would give the diagnosis away on the Learner and Images & labs tabs. */
   v.innerHTML = `<div class="ipbar">
       <div class="iptabs" role="group" aria-label="iPad view">${IPAD_TABS.map(([k, n]) => `<button type="button" data-act="ipadTab" data-tab="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div>
+      <button type="button" class="ipexit" data-act="fsToggle" aria-pressed="${!!fsEl()}">${fsLabel()}</button>
       <button type="button" class="ipexit" data-act="ipadExit">Exit</button>
     </div>
     <div class="ipbody ip-${t}">${body}</div>`;
@@ -3085,8 +3096,27 @@ function zoomApply(){ const c = $('#izc'); if (c) c.style.transform = `translate
 function closeZoom(){ S.gal = null; const el = $('#izoom'); if (el) { el.hidden = true; el.innerHTML = ''; } }
 document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d || !d.classList || !d.classList.contains('ippd')) return; S.ipad.open = S.ipad.open || new Set(); if (d.open) S.ipad.open.add(d.dataset.k); else S.ipad.open.delete(d.dataset.k); }, true);
 /* Clicks while the iPad view or its PIN box is open. Returns true when handled; in the iPad view every other button is ignored so nothing in the builder can be reached. */
+/* Full screen: the browser's own full screen where this page is allowed it; otherwise a hint. */
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsLabel = () => fsEl() ? 'Exit full screen' : 'Full screen';
+function fsSync(){ document.querySelectorAll('[data-act="fsToggle"]').forEach(b => { b.textContent = fsLabel(); b.setAttribute('aria-pressed', String(!!fsEl())); }); }
+async function fsToggle(){
+  const d = document, el = d.documentElement;
+  try {
+    if (fsEl()) { await (d.exitFullscreen ? d.exitFullscreen() : d.webkitExitFullscreen()); }
+    else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req || (d.fullscreenEnabled === false && !d.webkitFullscreenEnabled)) throw new Error('blocked');
+      await req.call(el);
+    }
+  } catch(e) { toast('Full screen is blocked in this view. Use the browser\'s own full screen instead (Mac: Ctrl+Cmd+F, Windows: F11).'); }
+  setTimeout(fsSync, 150);
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(n => document.addEventListener(n, fsSync));
+if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.documentElement.classList.add('nofs');
 function ipadClick(e){
   const b = e.target.closest('button');
+  if (b && b.dataset.act === 'fsToggle') { fsToggle(); return true; }
   if (b && b.id === 'ipadBtn') { ipadOpen(); return true; }
   if (S.pinMode) {
     if (b && b.dataset.act === 'pinOk') pinOk();

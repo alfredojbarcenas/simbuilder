@@ -545,11 +545,15 @@ textarea.mono{overflow:auto;resize:vertical}
 .izpop-x{width:56px;height:56px;flex:none;border:0;border-radius:28px;background:#1C1C1E;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .izpop-d .izstage{position:relative;inset:auto;flex:1;min-height:0;margin:18px 22px 0;border-radius:8px;background:#F2F2F7}
 .izpop-d .izc img,.izpop-d .izc video{max-width:calc(95vw - 60px);max-height:calc(95vh - 170px)}
-.izpop-f{height:52px;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;color:#636366}
+.izpop-f{height:52px;flex:none;display:flex;align-items:center;justify-content:center;gap:14px;font-size:18px;color:#636366}
+.izpop-f .izdots{display:flex;gap:8px}.izpop-f i{width:8px;height:8px;border-radius:4px;background:#C7C7CC}.izpop-f i.on{background:#1C1C1E}
+.izpop-h h1{flex:1;min-width:0}.izpop-n{font-size:17px;color:#636366;white-space:nowrap}
+.izpop-d .iznav{background:rgba(28,28,30,.55);top:calc(50% + 12px)}.izpop-d .iznav.prev{left:30px}.izpop-d .iznav.next{right:30px}
 .izoom{position:fixed;inset:0;z-index:1000;background:#0b0f13}
 .izclose{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:2;min-height:48px;min-width:96px;justify-content:center;font-size:16px}
 .izstage{position:absolute;inset:0;overflow:hidden;touch-action:none;display:flex;align-items:center;justify-content:center}
 .izc{transform-origin:center center;will-change:transform}
+.izc img,.izc video{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .izc video{display:block;max-width:96vw;max-height:90vh;width:auto;height:auto;pointer-events:none}
 .izc img{display:block;max-width:96vw;max-height:90vh;width:auto;height:auto}
 .izc .slipz{zoom:1}.izc .slip{width:auto;max-width:min(94vw,780px);margin:0}
@@ -3157,7 +3161,16 @@ function galShow(g, i){
   i = (i + list.length) % list.length;
   const it = list[i], pop = g === 'l-pre';
   const html = it.kind === 'img' ? `<img src="${esc(it.src)}" alt="">` : it.kind === 'vid' ? mediaTag(it.m) : `<div class="slipz">${it.html}</div>`;
-  if (pop) { openZoom(html, {pop:true, title:it.label}); S.gal = null; return; }
+  if (pop) {
+    openZoom(html, {pop:true, title:it.label}); S.gal = {g, i};
+    if (list.length > 1) {
+      const d = $('#izoom .izpop-d');
+      d.querySelector('.izpop-h h1').insertAdjacentHTML('afterend', `<span class="izpop-n">${i + 1} of ${list.length}</span>`);
+      d.insertAdjacentHTML('beforeend', `<button type="button" class="iznav prev" data-act="galPrev" aria-label="Previous">${VID_SVG}</button><button type="button" class="iznav next" data-act="galNext" aria-label="Next">${VID_SVG.replace('M15 5l-7 7 7 7', 'M9 5l7 7-7 7')}</button>`);
+      d.querySelector('.izpop-f').innerHTML = `<span class="izdots">${list.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>Swipe for the next · pinch to zoom · tap outside to close`;
+    }
+    return;
+  }
   S.gal = {g, i};
   openZoom(html);
   const el = $('#izoom'); el.classList.add('izgal');
@@ -3182,9 +3195,10 @@ function openZoom(html, opt){
   st.addEventListener('pointermove', e => { if (!ZM.pts.has(e.pointerId)) return; ZM.pts.set(e.pointerId, {x:e.clientX, y:e.clientY}); zoomMove(); });
   const up = e => {
     const st0 = ZM.start && ZM.start.p && ZM.start.p[0];
-    if (S.gal && ZM.s === 1 && ZM.pts.size === 1 && st0) { const dx = e.clientX - st0.x, dy = e.clientY - st0.y; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ZM.pts.delete(e.pointerId); galShow(S.gal.g, S.gal.i + (dx < 0 ? 1 : -1)); return; } }
+    if (S.gal && ZM.s === 1 && ZM.pts.size === 1 && st0) { const lp = e.type === 'pointercancel' ? (ZM.pts.get(e.pointerId) || e) : e; const dx = (lp.x != null ? lp.x : lp.clientX) - st0.x, dy = (lp.y != null ? lp.y : lp.clientY) - st0.y; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { ZM.pts.delete(e.pointerId); galShow(S.gal.g, S.gal.i + (dx < 0 ? 1 : -1)); return; } }
     ZM.pts.delete(e.pointerId); zoomStart(); };
   st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  st.addEventListener('dragstart', e => e.preventDefault());
   st.addEventListener('wheel', e => { e.preventDefault(); ZM.s = Math.min(6, Math.max(1, ZM.s * (e.deltaY < 0 ? 1.1 : 0.9))); if (ZM.s === 1) { ZM.x = 0; ZM.y = 0; } zoomApply(); }, {passive:false});
 }
 function zoomStart(){

@@ -553,6 +553,11 @@ div.ipcase{cursor:default}
 .lmgroups .ippd-t b{font-size:21px}
 .lmgroups .ippd-t small{font-size:18px}
 .lmgroups .ippd>summary{min-height:68px}
+.ipinner .ippd{border-top:1px solid var(--ipline);border-bottom:0}
+.ipinner .ippd>summary{padding:8px 0;min-height:56px}
+.ipinner .ippd-b{padding:0 0 10px}
+.ipinner .ipsub{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ipink2)}
+.ipinner .ipinit{padding-bottom:8px}
 .iprun-none{font-size:15px;color:var(--ipmut);margin:4px 0 0}
 .app.lmode .wrap{padding-bottom:0}
 .ipbody.lm{padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:120px;min-height:100vh}
@@ -3136,19 +3141,25 @@ function ipadSheetHtml(c){
   const roleSub = roleLines.map(l => l.replace(/^[\s\-•*]+/, '').split(':')[0].trim()).filter(Boolean).slice(0, 4).join(', ');
   const vit = oneLine([vitalsLine(c) || '', c.vent || ''].filter(Boolean).join(' · '));
   const chips = [c.level ? `<span class="ipc-lv">${esc(c.level)}</span>` : '', c.caseNo ? `<span class="ipc-no">${esc(c.caseNo)}</span>` : '', (c.lleapTheme || '').trim() ? `<span class="ipc-th">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></span>` : ''].join('');
-  const pulls = [
-    ipPd('roles', 'Roles', esc(roleSub), roles),
-    ipPd('guide', (c.debriefGuide || '').trim() ? 'End point & debrief guide' : 'End point & debrief', 'Where the case ends, themes, analysis by stage', `<h4>End point</h4>${fmtHtml(c.end)}<h4>${(c.debriefGuide || '').trim() ? 'Debrief guide' : 'Debrief'}</h4>${guide}`),
-    ipPd('setup', 'Setup', 'Patient, drugs, equipment checklist', setupHtml(c.setup)),
-    ipPd('init', 'Initial settings', esc(vit), `<div class="ipinit">${vitalsChips(c)}${c.vent ? `<span class="initvent">${esc(oneLine(c.vent))}</span>` : ''}</div>`)
-  ].concat(c.stages.map((x, i) => ipPd('stage:' + x.id, `Stage ${i + 1}` + (x.name && !/^\s*stage\s*\d+\s*$/i.test(x.name) ? ` · ${x.name}` : ''), esc(oneLine(x.trigger || '')), `<div class="ipkv">
+  const hasGuide = !!(c.debriefGuide || '').trim();
+  /* v66.4 layout: End point & debrief card (end point open, guide closed), then the Scenario card (initial settings open; Setup, Roles and every stage as closed pull-downs), References last. */
+  const stages = c.stages.map((x, i) => ipPd('stage:' + x.id, `Stage ${i + 1}` + (x.name && !/^\s*stage\s*\d+\s*$/i.test(x.name) ? ` · ${x.name}` : ''), esc(oneLine(x.trigger || '')), `<div class="ipkv">
         <b>Event</b><div>${fmtHtml(x.event)}</div>
         <b>Actions</b><div>${fmtHtml(x.actions)}</div>
         <b>Cues</b><div>${fmtHtml(x.cues)}</div>
         <b>LLEAP</b><div class="iplleap">${fmtHtml(x.lleap)}</div>
         ${imagesFor(c, x.id).length || slipsAt(c, x.id).length ? `<b>Show</b><div>${ipTiles(c, 'f-' + x.id, x.id, x.id, 'full', 'sm', 'Stage ' + (i + 1))}</div>` : ''}
-      </div>`, 'ipstage')))
-    .concat(hasRefs(c) ? [ipPd('refs', 'References', '', fmtHtml(c.debrief))] : []);
+      </div>`, 'ipstage')).join('');
+  const endCard = `<section class="ipcard ipinner"><h3>End point & debrief</h3>
+      <h4 class="ipsub">End point</h4>${fmtHtml(c.end)}
+      ${ipPd('guide', hasGuide ? 'Debrief guide' : 'Debrief', hasGuide ? 'Themes, reactions, analysis by stage, summary' : '', guide)}
+    </section>`;
+  const scen = `<section class="ipcard ipinner"><h3>Scenario</h3>
+      <h4 class="ipsub">Initial settings</h4><div class="ipinit">${vitalsChips(c)}${c.vent ? `<span class="initvent">${esc(oneLine(c.vent))}</span>` : ''}</div>
+      ${ipPd('setup', 'Setup', 'Patient, drugs, equipment checklist', setupHtml(c.setup))}
+      ${ipPd('roles', 'Roles', esc(roleSub), roles)}
+      ${stages}
+    </section>`;
   return `<div class="ipsheet">
     <section class="ipcard iphead"><h1>${esc(c.title || 'Untitled case')}</h1>${chips ? `<div class="ipchipsrow">${chips}</div>` : ''}</section>
     ${ipCard('Case summary', fmtHtml(c.summary))}
@@ -3156,7 +3167,9 @@ function ipadSheetHtml(c){
     ${runCardHtml(c)}
     <section class="ipcard iphocard"><div class="iphohead"><h3 class="iph2">Patient handoff · ${c.handoff === 'verbal' ? 'verbal' : 'written'}</h3></div>${fmtHtml(c.patient)}${ipSlipChips(c, 'f-pre-labs')}</section>
     ${ipCard('Learner role & task', fmtHtml(c.learnerBrief) + ipThumbRows(c, 'f-pre-img'))}
-    <div class="ipgroup">${pulls.join('')}</div>
+    ${endCard}
+    ${scen}
+    ${hasRefs(c) ? `<div class="ipgroup">${ipPd('refs', 'References', '', fmtHtml(c.debrief))}</div>` : ''}
   </div>`;
 }
 /* All cases: every case shown in the iPad view (A-Z by title; cases switched off in Edit are left out); tapping one opens it on the Case tab. */
@@ -3316,7 +3329,7 @@ const runOn = (r, it) => r.shown[it.k] != null || (it.def && !r.hidden.includes(
 /* What the learner can see now, with release times (defaults = 0). Slips that can't be drawn are left out. */
 function runVisible(c, r){
   const rep = c.labs && LABS_READY() ? labReport(c) : null;
-  return runItems(c).filter(it => runOn(r, it) && (!it.pre || r.items) && (it.m || (rep && rep.slips[it.s.id]))).map(it => Object.assign(it, {ts:+r.shown[it.k] || 0}));
+  return runItems(c).filter(it => (LM_ALL_MEDIA ? it.def : runOn(r, it)) && (!it.pre || r.items) && (it.m || (rep && rep.slips[it.s.id]))).map(it => Object.assign(it, {ts:+r.shown[it.k] || 0}));
 }
 let RUN_UNSUB = null;
 function runSub(){
@@ -3372,29 +3385,12 @@ function runReset(){
 /* The Run card on the iPad view's Case tab: start learner mode, handoff switch, release buttons, item switches, reset. */
 function runCardHtml(c){
   if (!S.db || !S.canWrite) return '';
-  const r = runOf(c), items = runItems(c), rep = c.labs && LABS_READY() ? labReport(c) : null;
-  const ho = runHandoff(c, r);
-  const row = it => {
-    const title = it.m ? (it.m.title || (isVid(it.m) ? 'Video' : 'Image')) : (it.s.label || ipSlipName(it.s));
-    const kind = it.m ? (isVid(it.m) ? 'Video' : 'Image') : 'Lab slip';
-    const name = it.m ? ipImgName(c, it.m) : ipSlipName(it.s);
-    const bad = it.s && !(rep && rep.slips[it.s.id]);
-    return `<label class="ipsw2 iprun-it"><span class="iprun-n"><b>${esc(title)}</b><small>${kind} · learner sees "${esc(name)}"${bad ? ' · lab error, not shown' : ''}</small>${it.ask ? '<span class="iprun-ask">Hand only if asked</span>' : ''}</span><input type="checkbox" role="switch" data-run="${esc(it.k)}" aria-label="Show ${esc(title)} to the learner" ${runOn(r, it) ? 'checked' : ''}></label>`;
-  };
-  const pre = items.filter(it => it.pre), nOn = pre.filter(it => runOn(r, it)).length;
-  const stages = (c.stages || []).map((x, i) => {
-    const its = items.filter(it => it.st === x.id); if (!its.length) return '';
-    const all = its.every(it => runOn(r, it));
-    return `<div class="iprun-st"><div class="iprun-sh"><b>Stage ${i + 1}${x.name && !/^\s*stage\s*\d+\s*$/i.test(x.name) ? ' · ' + esc(x.name) : ''}</b>${all ? '<span class="ipbtn done" style="display:inline-flex;align-items:center">Released</span>' : `<button type="button" class="ipbtn tint" data-act="runRelease" data-st="${esc(x.id)}">Release stage ${i + 1}</button>`}</div>${its.map(row).join('')}</div>`;
-  }).join('');
+  const r = runOf(c), ho = runHandoff(c, r), hasPre = runItems(c).some(it => it.pre);
+  /* v66.4: no release controls (learners get every item from Images & labs). Start learner mode + the two switches, the same ones as on the All cases card. */
   return `<section class="ipcard iprun">
     <div class="iprun-top"><h3 class="iph2">Run</h3><button type="button" class="ipbtn blue" data-act="learnerStart">Start learner mode on this iPad</button></div>
-    <label class="ipsw2 iprun-it"><span class="iprun-n"><b>Patient handoff</b><small>${ho === 'verbal' ? 'Given by the provider in the room' : 'Written on the learner screen'}</small></span><input type="checkbox" role="switch" data-run="handoff" aria-label="Show the handoff text to the learner" ${ho === 'verbal' ? '' : 'checked'}></label>
-    ${pre.length ? `<label class="ipsw2 iprun-it"><span class="iprun-n"><b>Images & labs with the handoff</b><small>${r.items ? 'Shown to the learner' : 'Off: the learner sees the handoff text only'}</small></span><input type="checkbox" role="switch" data-run="items" aria-label="Show the before-the-case images and labs to the learner" ${r.items ? 'checked' : ''}></label>
-    ${ipPd('run:pre', 'Before the case', r.items ? `${nOn} of ${pre.length} shown with the handoff` : `${pre.length} item${pre.length === 1 ? '' : 's'} · switched off above`, pre.map(row).join(''))}` : ''}
-    ${stages}
-    ${!items.length ? '<p class="iprun-none">This case has no images, videos or lab slips to hand out.</p>' : ''}
-    <div class="iprun-foot"><button type="button" class="ipbtn red${S.runResetAsk ? ' ask' : ''}" data-act="runReset">${S.runResetAsk ? 'Tap again to reset the run' : 'Reset run'}</button></div>
+    <label class="ipsw2 iprun-it"><span class="iprun-n"><b>Show handoff</b><small>${ho === 'verbal' ? 'Off: given by the provider in the room' : 'Written on the learner screen'}</small></span><input type="checkbox" role="switch" data-run="handoff" aria-label="Show the handoff text to the learner" ${ho === 'verbal' ? '' : 'checked'}></label>
+    ${hasPre ? `<label class="ipsw2 iprun-it"><span class="iprun-n"><b>Images & labs</b><small>${r.items ? 'Shown with the handoff' : 'Off: the learner sees the handoff text only'}</small></span><input type="checkbox" role="switch" data-run="items" aria-label="Show the before-the-case images and labs with the handoff" ${r.items ? 'checked' : ''}></label>` : ''}
   </section>`;
 }
 /* Learner tiles: neutral names only; the newest released item gets a "New" badge. */

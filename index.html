@@ -547,6 +547,9 @@ textarea.mono{overflow:auto;resize:vertical}
 .iprun .ippd>summary{padding:8px 0;min-height:52px}
 .iprun .ippd-b{padding:0 0 4px}
 .iprun-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--ipline);padding-top:8px;margin-top:4px}
+.ipcase-open{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:1;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ipcase-run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:100%;box-sizing:border-box;border-top:1px solid var(--ipline);padding-top:10px}
+div.ipcase{cursor:default}
 .iprun-none{font-size:15px;color:var(--ipmut);margin:4px 0 0}
 .app.lmode .wrap{padding-bottom:0}
 .ipbody.lm{padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:120px;min-height:100vh}
@@ -3045,7 +3048,7 @@ function renderPin(){
 function pinOk(){
   const i = $('#pinIn'), v = i ? i.value.trim() : '', err = $('#pinErr');
   if (!/^\d{4}$/.test(v)) { err.textContent = 'Use exactly 4 digits.'; return; }
-  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'sheet', open:new Set(), mg:null}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); runSub(); renderIpad(); window.scrollTo(0, 0); return; }
+  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'index', open:new Set(), mg:null}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); runSub(); renderIpad(); window.scrollTo(0, 0); return; }
   if (S.ipadPin && v !== S.ipadPin) { err.textContent = 'Wrong PIN.'; i.value = ''; i.focus(); return; }
   if (S.pinMode === 'learner') { S.pinMode = null; renderPin(); learnerStart(v); return; }
   S.pinMode = null; renderPin(); ipadLeave();
@@ -3164,11 +3167,19 @@ function ipadIndexRows(){
   const n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
   return rows.map(({id, c}) => {
     const ns = (c.stages || []).length, ni = (c.images || []).length, nl = c.labs && Array.isArray(c.labs.slips) ? c.labs.slips.length : 0;
-    return `<button type="button" class="ipcase" data-act="ipadCase" data-id="${esc(id)}" aria-current="${id === S.currentId}">
+    const r = runOf(c, id), hasPre = imagesFor(c, 'pre').length || (c.labs && Array.isArray(c.labs.slips) && c.labs.slips.some(s => s.stage === 'before'));
+    const run = S.db && S.canWrite ? `<div class="ipcase-run">
+        <button type="button" class="ipbtn blue" data-act="lmCase" data-id="${esc(id)}">Handoff</button>
+        <label class="ipsw2">Show handoff<input type="checkbox" role="switch" data-run="handoff" data-case="${esc(id)}" aria-label="Show the handoff text to the learner" ${runHandoff(c, r) === 'verbal' ? '' : 'checked'}></label>
+        ${hasPre ? `<label class="ipsw2">Images & labs<input type="checkbox" role="switch" data-run="items" data-case="${esc(id)}" aria-label="Show the before-the-case images and labs to the learner" ${r.items ? 'checked' : ''}></label>` : ''}
+      </div>` : '';
+    return `<div class="ipcase" aria-current="${id === S.currentId}">
+      <button type="button" class="ipcase-open" data-act="ipadCase" data-id="${esc(id)}">
       <span class="ipcase-t">${esc(c.title || 'Untitled case')}</span>
       <span class="ipcase-ch">${c.level ? `<span class="ipc-lv">${esc(c.level)}</span>` : ''}${c.caseNo ? `<span class="ipc-no">${esc(c.caseNo)}</span>` : ''}</span>
       <span class="ipcase-n">${n(ns, 'stage')} · ${n(ni, 'image')} · ${n(nl, 'lab slip')}</span>
-    </button>`;
+      </button>${run}
+    </div>`;
   }).join('');
 }
 function ipadIndexHtml(){
@@ -3280,7 +3291,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d
    Item keys: 'i:'+imageId, 's:'+slipId. Learner mode keeps {case id, PIN hash} in localStorage so a reload reopens learner mode. */
 const LM_KEY = 'simcase:learner';
 S.runs = new Map();
-const runKey = c => String((c && c.caseNo) || S.currentId || '');
+const runKey = (c, id) => String((c && c.caseNo) || id || S.currentId || '');
 const pinHash = p => { let h = 2166136261; for (const ch of 'simcase-learner:' + p) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
 function runItems(c){
   const out = [];
@@ -3293,14 +3304,15 @@ function runItems(c){
   out.forEach((it, i) => { it.idx = i; it.def = it.pre && !it.ask; });
   return out;
 }
-const runBlank = c => ({caseId:runKey(c), shown:{}, hidden:[], updatedAt:0});
-function runOf(c){ const r = S.runs.get(runKey(c)); return r ? {caseId:runKey(c), shown:Object.assign({}, r.shown || {}), hidden:[...(r.hidden || [])], handoff:r.handoff, updatedAt:r.updatedAt || 0} : runBlank(c); }
+const runBlank = (c, id) => ({caseId:runKey(c, id), items:false, shown:{}, hidden:[], updatedAt:0});
+/* items = the "Images & labs" switch: before-the-case items reach the learner only when it is on (off by default and after Reset run). */
+function runOf(c, id){ const k = runKey(c, id), r = S.runs.get(k); return r ? {caseId:k, items:!!r.items, shown:Object.assign({}, r.shown || {}), hidden:[...(r.hidden || [])], handoff:r.handoff, updatedAt:r.updatedAt || 0} : runBlank(c, id); }
 const runHandoff = (c, r) => r.handoff === 'written' || r.handoff === 'verbal' ? r.handoff : (c.handoff === 'verbal' ? 'verbal' : 'written');
 const runOn = (r, it) => r.shown[it.k] != null || (it.def && !r.hidden.includes(it.k));
 /* What the learner can see now, with release times (defaults = 0). Slips that can't be drawn are left out. */
 function runVisible(c, r){
   const rep = c.labs && LABS_READY() ? labReport(c) : null;
-  return runItems(c).filter(it => runOn(r, it) && (it.m || (rep && rep.slips[it.s.id]))).map(it => Object.assign(it, {ts:+r.shown[it.k] || 0}));
+  return runItems(c).filter(it => runOn(r, it) && (!it.pre || r.items) && (it.m || (rep && rep.slips[it.s.id]))).map(it => Object.assign(it, {ts:+r.shown[it.k] || 0}));
 }
 let RUN_UNSUB = null;
 function runSub(){
@@ -3318,22 +3330,24 @@ function runApply(pairs, full){
 }
 function runRerender(){
   if (S.learner) { renderLearnerMode(); return; }
+  if (S.ipad && S.ipad.tab === 'index') { const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (S.ipad && (S.ipad.tab === 'sheet' || S.ipad.tab === 'learner')) renderIpad();
 }
 let RUN_Q = Promise.resolve();
-function runWrite(c, r){
+function runWrite(c, r, id){
   if (!S.db || !S.canWrite) { toast('Only editors can run a case.'); return; }
-  const key = runKey(c); if (!key) return;
-  const body = {caseId:key, shown:r.shown, hidden:r.hidden, updatedAt:Date.now(), by:S.myId || null};
+  const key = runKey(c, id); if (!key) return;
+  const body = {caseId:key, items:!!r.items, shown:r.shown, hidden:r.hidden, updatedAt:Date.now(), by:S.myId || null};
   if (r.handoff === 'written' || r.handoff === 'verbal') body.handoff = r.handoff;
   S.runs.set(key, Object.assign({local:true}, body)); runRerender();
   const copy = JSON.parse(JSON.stringify(body));
   RUN_Q = RUN_Q.then(() => S.db.doc('runs/' + key).set(copy)).then(() => { const now = S.runs.get(key); if (now && now.updatedAt === copy.updatedAt) delete now.local; }).catch(() => toast('Could not reach the learner iPad. Check the connection and try again.'));
 }
-function runToggle(k, on){
-  const c = S.draft; if (!c) return;
-  const r = runOf(c);
-  if (k === 'handoff') { r.handoff = on ? 'written' : 'verbal'; runWrite(c, r); return; }
+function runToggle(k, on, id){
+  const c = id && id !== S.currentId ? S.cases.get(id) : S.draft; if (!c) return;
+  const r = runOf(c, id);
+  if (k === 'handoff') { r.handoff = on ? 'written' : 'verbal'; runWrite(c, r, id); return; }
+  if (k === 'items') { r.items = !!on; runWrite(c, r, id); return; }
   const it = runItems(c).find(x => x.k === k); if (!it) return;
   if (on) { r.hidden = r.hidden.filter(x => x !== k); r.shown[k] = Date.now(); }
   else { delete r.shown[k]; if (it.def && !r.hidden.includes(k)) r.hidden.push(k); }
@@ -3349,7 +3363,7 @@ function runReset(){
   const c = S.draft; if (!c) return;
   if (!S.runResetAsk) { S.runResetAsk = true; renderIpad(); clearTimeout(S.runResetT); S.runResetT = setTimeout(() => { S.runResetAsk = false; if (S.ipad) renderIpad(); }, 4000); return; }
   S.runResetAsk = false; clearTimeout(S.runResetT);
-  runWrite(c, runBlank(c)); toast('Run reset: handoff items shown, stage items hidden');
+  runWrite(c, runBlank(c)); toast('Run reset: images & labs off, stage items hidden');
 }
 /* The Run card on the iPad view's Case tab: start learner mode, handoff switch, release buttons, item switches, reset. */
 function runCardHtml(c){
@@ -3372,7 +3386,8 @@ function runCardHtml(c){
   return `<section class="ipcard iprun">
     <div class="iprun-top"><h3 class="iph2">Run</h3><button type="button" class="ipbtn blue" data-act="learnerStart">Start learner mode on this iPad</button></div>
     <label class="ipsw2 iprun-it"><span class="iprun-n"><b>Patient handoff</b><small>${ho === 'verbal' ? 'Given by the provider in the room' : 'Written on the learner screen'}</small></span><input type="checkbox" role="switch" data-run="handoff" aria-label="Show the handoff text to the learner" ${ho === 'verbal' ? '' : 'checked'}></label>
-    ${pre.length ? ipPd('run:pre', 'Before the case', `${nOn} of ${pre.length} shown with the handoff`, pre.map(row).join('')) : ''}
+    ${pre.length ? `<label class="ipsw2 iprun-it"><span class="iprun-n"><b>Images & labs with the handoff</b><small>${r.items ? 'Shown to the learner' : 'Off: the learner sees the handoff text only'}</small></span><input type="checkbox" role="switch" data-run="items" aria-label="Show the before-the-case images and labs to the learner" ${r.items ? 'checked' : ''}></label>
+    ${ipPd('run:pre', 'Before the case', r.items ? `${nOn} of ${pre.length} shown with the handoff` : `${pre.length} item${pre.length === 1 ? '' : 's'} · switched off above`, pre.map(row).join(''))}` : ''}
     ${stages}
     ${!items.length ? '<p class="iprun-none">This case has no images, videos or lab slips to hand out.</p>' : ''}
     <div class="iprun-foot"><button type="button" class="ipbtn red${S.runResetAsk ? ' ask' : ''}" data-act="runReset">${S.runResetAsk ? 'Tap again to reset the run' : 'Reset run'}</button></div>
@@ -3412,7 +3427,7 @@ function learnerLeave(pin){
   S.learner = null; learnerPoll(false);
   try { localStorage.removeItem(LM_KEY); } catch(e){}
   closeZoom(); learnerChrome(false);
-  S.ipadPin = pin; S.ipad = {tab:'sheet', open:new Set(), mg:null};
+  S.ipadPin = pin; S.ipad = {tab:'index', open:new Set(), mg:null};
   $('#app').classList.add('ipad'); renderIpad(); renderList(); window.scrollTo(0, 0);
 }
 /* Belt and braces next to the live subscription: read this case's run every 3 s. A failed read keeps the last screen. */
@@ -3529,7 +3544,8 @@ function ipadClick(e){
   if (b && b.dataset.act === 'ipShow') { galShow(b.dataset.g, +b.dataset.i); return true; }
   if (b && b.dataset.act === 'ipGroup') { S.ipad.mg = b.dataset.k; renderIpad(); return true; }
   if (b && b.dataset.act === 'ipadExit') { S.pinMode = 'exit'; renderPin(); return true; }
-  if (b && b.dataset.act === 'learnerStart') { if (S.draft && S.canWrite) { S.pinMode = 'learner'; renderPin(); } return true; }
+  if (b && b.dataset.act === 'learnerStart') { if (S.draft && S.canWrite) learnerStart(S.ipadPin); return true; }
+  if (b && b.dataset.act === 'lmCase') { const id = b.dataset.id; if (!S.canWrite) return true; const go = () => { if (S.ipad && S.currentId === id) learnerStart(S.ipadPin); }; if (id === S.currentId) go(); else openCase(id).then(go); return true; }
   if (b && b.dataset.act === 'runRelease') { runRelease(b.dataset.st); return true; }
   if (b && b.dataset.act === 'runReset') { runReset(); return true; }
   if (b && b.dataset.act === 'ipadCase') { const id = b.dataset.id; S.ipad.tab = 'sheet'; S.ipad.open = new Set(); S.ipad.mg = null; openCase(id).then(() => { if (S.ipad) { renderIpad(); window.scrollTo(0, 0); } }); return true; }
@@ -5204,7 +5220,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'search') { S.filter = el.value; renderList(); return; }
   if (el.id === 'f-handoffShow') { if (S.draft && S.canWrite) { S.draft.handoff = el.checked ? 'written' : 'verbal'; changed(); renderMain(); toast(el.checked ? 'Handoff: written on the learner pre-brief' : 'Handoff: given aloud in the room'); } return; }
-  if (el.dataset && el.dataset.run) { runToggle(el.dataset.run, el.checked); return; }
+  if (el.dataset && el.dataset.run) { runToggle(el.dataset.run, el.checked, el.dataset.case || null); return; }
   if (el.id === 'f-ipadShow') { if (S.draft && S.canWrite) { S.draft.ipadHide = !el.checked; changed(); renderTop(); } return; }
   if (el.id === 'ipSearch') { S.ipFilter = el.value; const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (el.id === 'importIn') { if (S.importMode === 'update') S.updateText = el.value; else S.importText = el.value; S.confirmReplace = false; refreshImport(); return; }

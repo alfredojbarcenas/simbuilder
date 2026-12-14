@@ -524,6 +524,57 @@ textarea.mono{overflow:auto;resize:vertical}
 .iplside p,.iplside li{font-size:18px;line-height:1.45;margin:0}
 .iprules ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
 .iprules li{font-weight:700;line-height:1.35}
+/* ---- Run card + learner mode (learner mode test build, v66) ---- */
+.iprun{gap:6px}
+.iprun-top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.iprun-top h3{margin:0}
+.ipbtn{min-height:44px;padding:0 18px;border:0;border-radius:10px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;white-space:normal;text-align:center}
+.ipbtn.blue{background:var(--ipblue);color:#fff}
+.ipbtn.tint{background:var(--iptint);color:var(--iptintink)}
+.ipbtn.done{background:var(--ipchip);color:var(--ipmut);font-weight:400}
+.ipbtn.red{background:none;color:#C4302B;padding:0 6px}
+.ipbtn.red.ask{background:#FDECEC}
+.ipsw2.iprun-it{flex:1 1 auto;width:100%;justify-content:space-between;box-sizing:border-box;border-top:1px solid var(--ipline);padding:6px 0;gap:14px}
+.iprun-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+.iprun-n b{font-size:16px;font-weight:600;color:var(--ipink)}
+.iprun-n small{font-size:14px;color:var(--ipmut)}
+.iprun-ask{align-self:flex-start;margin-top:2px;padding:1px 8px;border-radius:6px;background:#FFF1DE;color:#8A4B00;font-size:13px;font-weight:600}
+.iprun-st{border-top:1px solid var(--ipline);padding-top:6px;margin-top:4px}
+.iprun-sh{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;min-height:48px}
+.iprun-sh b{font-size:17px;font-weight:600}
+.iprun-st .ipsw2.iprun-it{padding-left:14px}
+.iprun .ippd{border-top:1px solid var(--ipline);border-bottom:0}
+.iprun .ippd>summary{padding:8px 0;min-height:52px}
+.iprun .ippd-b{padding:0 0 4px}
+.iprun-foot{display:flex;justify-content:flex-end;border-top:1px solid var(--ipline);padding-top:8px;margin-top:4px}
+.iprun-none{font-size:15px;color:var(--ipmut);margin:4px 0 0}
+.app.lmode .wrap{padding-bottom:0}
+.ipbody.lm{padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:120px;min-height:100vh}
+.lmfab{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:40;width:56px;height:56px;border-radius:28px;border:0;background:var(--ipink);color:var(--ipcard);box-shadow:0 4px 14px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lmscrim{position:fixed;inset:0;z-index:39;border:0;padding:0;margin:0;background:transparent;cursor:default}
+.lmmenu{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:calc(max(24px,env(safe-area-inset-bottom,0px)) + 68px);z-index:41;min-width:280px;background:var(--ipcard);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.22);overflow:hidden}
+.lmmenu .lmname{padding:12px 18px;font-size:15px;color:var(--ipmut)}
+.lmmenu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:54px;padding:0 18px;border:0;border-top:1px solid var(--ipline);background:none;color:var(--ipink);font:inherit;font-size:19px;text-align:left;cursor:pointer}
+.lmmenu button span{display:flex;align-items:center;gap:10px}
+.lmmenu i{font-style:normal;padding:1px 9px;border-radius:10px;background:var(--iptint);color:var(--iptintink);font-size:15px;font-weight:600}
+.lmmenu .lmck{color:var(--ipblue);font-size:20px;font-weight:700}
+.lmrel{max-width:1100px;margin:0 auto}
+.lmrel h1{margin:0 0 4px;font-size:30px;font-weight:700}
+.lmrel>p{margin:0 0 20px;font-size:19px;color:var(--ipmut)}
+.lmrel .ipt-cap b{font-size:19px}
+.lmempty{background:var(--ipcard);border-radius:18px;padding:28px 32px;font-size:20px;color:var(--ipink2)}
+.lm-new{position:absolute;top:10px;left:10px;z-index:2;padding:3px 11px;border-radius:8px;background:var(--ipblue);color:#fff;font-size:16px;font-weight:600}
+.lmoff{position:fixed;top:max(12px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:42;padding:7px 16px;border-radius:18px;background:rgba(28,28,30,.85);color:#fff;font-size:16px;white-space:nowrap}
+.lmload{display:flex;align-items:center;justify-content:center;min-height:70vh;font-size:20px;color:var(--ipmut)}
+.lmpin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:calc(100vh - 160px);text-align:center}
+.lmpin h1{margin:0;font-size:26px;font-weight:700}
+.lmdots{display:flex;gap:18px;margin:4px 0}
+.lmdots i{width:16px;height:16px;border-radius:8px;border:2px solid var(--ipink);box-sizing:border-box}
+.lmdots i.on{background:var(--ipink)}
+.lmerr{min-height:26px;margin:0;font-size:19px;color:#C4302B;font-weight:600}
+.lmkeys{display:grid;grid-template-columns:repeat(3,76px);gap:16px 22px}
+.lmkeys button{width:76px;height:76px;border-radius:38px;border:0;background:var(--ipcard);color:var(--ipink);font:inherit;font-size:30px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1);display:flex;align-items:center;justify-content:center}
+.lmkeys button.lmtxt{background:none;box-shadow:none;font-size:18px;color:var(--ipblue)}
 @media (max-width:640px){.ipbar{flex-wrap:wrap;gap:6px 10px;padding-left:16px;padding-right:16px}.iptabs{order:2;flex:1 0 100%}.iptabs button{flex:1 1 0;padding:0 4px;font-size:14px;white-space:normal;line-height:1.15}.ipbody{padding-left:16px;padding-right:16px}.ippd-b{padding-left:16px;padding-right:16px}.ipkv{grid-template-columns:1fr}.iphand{padding:22px}}
 /* Viewer (gallery): black screen, Done, title, "Stage 2 · 1 of 3", round arrows, dots */
 .izoom.izgal{background:#000}
@@ -2004,28 +2055,29 @@ window.LAB_SLIP_CSS = `
    Cases -> localStorage. Images -> IndexedDB. Downloads -> normal file download. */
 (() => {
   window.__SIM_DEMO = true;
-  const KEY = 'simcase-demo:cases';
+  const KEY = 'simcase-demo:cases'; /* one localStorage key per collection: cases (old key, kept), runs, ... */
+  const keyOf = col => col === 'cases' ? KEY : 'simcase-demo:' + col;
   const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(15)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
-  const write = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { const er = new Error('Browser storage is full'); er.code = 'quota_or_state'; throw er; } };
-  const subs = new Set();
-  const emit = () => {
-    const o = read();
+  const read = col => { try { return JSON.parse(localStorage.getItem(keyOf(col)) || '{}') || {}; } catch (e) { return {}; } };
+  const write = (col, o) => { try { localStorage.setItem(keyOf(col), JSON.stringify(o)); } catch (e) { const er = new Error('Browser storage is full'); er.code = 'quota_or_state'; throw er; } };
+  const subs = new Map();
+  const emit = col => {
+    const o = read(col);
     const snap = { docs: Object.keys(o).map(id => ({ id, exists: true, data: () => JSON.parse(JSON.stringify(o[id])) })), metadata: { fromCache: false } };
-    subs.forEach(cb => { try { cb(snap); } catch (e) { console.error(e); } });
+    (subs.get(col) || new Set()).forEach(cb => { try { cb(snap); } catch (e) { console.error(e); } });
   };
-  window.addEventListener('storage', e => { if (e.key === KEY) emit(); });
+  window.addEventListener('storage', e => { [...subs.keys()].forEach(col => { if (e.key === keyOf(col)) emit(col); }); });
   const docRef = path => {
-    const id = path.split('/').pop();
+    const parts = path.split('/'), col = parts[0], id = parts.slice(1).join('/');
     return {
       id,
-      async set(body) { const o = read(); o[id] = body; write(o); setTimeout(emit, 0); },
-      async delete() { const o = read(); delete o[id]; write(o); setTimeout(emit, 0); },
-      async get() { const o = read(); return { id, exists: id in o, data: () => o[id] }; }
+      async set(body) { const o = read(col); o[id] = body; write(col, o); setTimeout(() => emit(col), 0); },
+      async delete() { const o = read(col); delete o[id]; write(col, o); setTimeout(() => emit(col), 0); },
+      async get() { const o = read(col); return { id, exists: id in o, data: () => o[id] }; }
     };
   };
   const db = {
-    collection: () => ({ doc: () => docRef('cases/' + rid()), onSnapshot(cb) { subs.add(cb); setTimeout(emit, 0); return () => subs.delete(cb); } }),
+    collection: col => ({ doc: () => docRef(col + '/' + rid()), onSnapshot(cb) { if (!subs.has(col)) subs.set(col, new Set()); subs.get(col).add(cb); setTimeout(() => emit(col), 0); return () => subs.get(col).delete(cb); } }),
     doc: docRef
   };
 
@@ -2136,7 +2188,8 @@ const S = {
   view:'edit', filter:'', names:{}, remoteChanged:false, confirmDel:false, err:'',
   importText:'', updateText:'', importMode:'new', updateAsk:'', undo:null, sortBy:'edited', pendingSwitch:null, confirmApply:false, assets:null, uploading:false, confirmImg:null, confirmReplace:false, collapsed:new Set(), learnerMode:'pre', askFirst:true, ordersEdit:false, labEdit:null, labConfirmDel:null, labPanelFilter:'', labCatalog:false, labCatFilter:'', pngShow:null, pngBusy:false, ipad:null, ipadPin:null, pinMode:null
 };
-const $ = s => document.querySelector(s);
+let CHROME_OFF = null; /* learner mode: rail and top bar are taken out of the page; code still finds them here */
+const $ = s => document.querySelector(s) || (CHROME_OFF ? CHROME_OFF.box.querySelector(s) : null);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -2959,6 +3012,7 @@ function sheetHtml(c){
 }
 function renderMain(){
   if (S.draft && S.draft.images && S.draft.images.length) ensureImgCopies(S.draft);
+  if (S.learner) { renderLearnerMode(); return; }
   if (S.ipad) { renderIpad(); return; }
   if (S.view === 'import') { renderImport(); return; }
   if (!S.draft) { renderEmpty(); return; }
@@ -2977,22 +3031,23 @@ function renderPin(){
   let el = $('#ipin');
   if (!el) { el = document.createElement('div'); el.id = 'ipin'; el.className = 'ipin'; document.body.appendChild(el); }
   if (!S.pinMode) { el.hidden = true; el.innerHTML = ''; return; }
-  const set = S.pinMode === 'set';
+  const set = S.pinMode === 'set', lrn = S.pinMode === 'learner';
   el.hidden = false;
   el.innerHTML = `<div class="ipin-box" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
-    <h2 id="pinTitle">${set ? 'Choose a 4-digit exit PIN' : 'Enter the PIN to exit'}</h2>
-    <p class="help">${set ? 'You need it to leave the iPad view. It is not saved anywhere: reloading the page also leaves the view.' : 'Back to the builder.'}</p>
+    <h2 id="pinTitle">${lrn ? 'Enter your exit PIN to start learner mode' : set ? 'Choose a 4-digit exit PIN' : 'Enter the PIN to exit'}</h2>
+    <p class="help">${lrn ? 'This iPad will show only what the learner sees, and stays that way after a reload. The same PIN leaves learner mode.' : set ? 'You need it to leave the iPad view. It is not saved anywhere: reloading the page also leaves the view.' : 'Back to the builder.'}</p>
     <input id="pinIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN">
     <p class="pin-err" id="pinErr" role="alert"></p>
-    <div class="ipin-acts"><button type="button" class="btn" data-act="pinCancel">Cancel</button><button type="button" class="btn primary" data-act="pinOk">${set ? 'Open iPad view' : 'Exit'}</button></div>
+    <div class="ipin-acts"><button type="button" class="btn" data-act="pinCancel">Cancel</button><button type="button" class="btn primary" data-act="pinOk">${lrn ? 'Start learner mode' : set ? 'Open iPad view' : 'Exit'}</button></div>
   </div>`;
   setTimeout(() => { const i = $('#pinIn'); if (i) i.focus(); }, 30);
 }
 function pinOk(){
   const i = $('#pinIn'), v = i ? i.value.trim() : '', err = $('#pinErr');
   if (!/^\d{4}$/.test(v)) { err.textContent = 'Use exactly 4 digits.'; return; }
-  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'sheet', open:new Set(), mg:null}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); renderIpad(); window.scrollTo(0, 0); return; }
-  if (v !== S.ipadPin) { err.textContent = 'Wrong PIN.'; i.value = ''; i.focus(); return; }
+  if (S.pinMode === 'set') { S.ipadPin = v; S.ipad = {tab:'sheet', open:new Set(), mg:null}; S.pinMode = null; renderPin(); $('#app').classList.add('ipad'); runSub(); renderIpad(); window.scrollTo(0, 0); return; }
+  if (S.ipadPin && v !== S.ipadPin) { err.textContent = 'Wrong PIN.'; i.value = ''; i.focus(); return; }
+  if (S.pinMode === 'learner') { S.pinMode = null; renderPin(); learnerStart(v); return; }
   S.pinMode = null; renderPin(); ipadLeave();
 }
 function ipadLeave(){
@@ -3074,8 +3129,6 @@ function ipadSheetHtml(c){
   const roles = roleLines.length > 1 ? `<div class="rcols">${fmtHtml(c.roles)}</div>` : fmtHtml(c.roles);
   const roleSub = roleLines.map(l => l.replace(/^[\s\-•*]+/, '').split(':')[0].trim()).filter(Boolean).slice(0, 4).join(', ');
   const vit = oneLine([vitalsLine(c) || '', c.vent || ''].filter(Boolean).join(' · '));
-  const hasItems = imagesFor(c, 'pre').length || slipsAt(c, 'before').length;
-  const sw = S.canWrite ? `<div class="iphosw"><label class="ipsw2">Show to learner<input type="checkbox" role="switch" id="f-handoffShow" aria-label="Show handoff to learner" ${c.handoff === 'verbal' ? '' : 'checked'}></label>${hasItems ? `<label class="ipsw2">Images & labs<input type="checkbox" role="switch" id="f-handoffItems" aria-label="Show images and labs to learner with the handoff" ${c.handoffItemsShow ? 'checked' : ''}></label>` : ''}</div>` : '';
   const chips = [c.level ? `<span class="ipc-lv">${esc(c.level)}</span>` : '', c.caseNo ? `<span class="ipc-no">${esc(c.caseNo)}</span>` : '', (c.lleapTheme || '').trim() ? `<span class="ipc-th">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></span>` : ''].join('');
   const pulls = [
     ipPd('roles', 'Roles', esc(roleSub), roles),
@@ -3094,7 +3147,8 @@ function ipadSheetHtml(c){
     <section class="ipcard iphead"><h1>${esc(c.title || 'Untitled case')}</h1>${chips ? `<div class="ipchipsrow">${chips}</div>` : ''}</section>
     ${ipCard('Case summary', fmtHtml(c.summary))}
     ${ipCard('Objectives', fmtHtml(splitNumbered(c.objective)))}
-    <section class="ipcard iphocard"><div class="iphohead"><h3 class="iph2">Patient handoff · ${c.handoff === 'verbal' ? 'verbal' : 'written'}</h3>${sw}</div>${fmtHtml(c.patient)}${ipSlipChips(c, 'f-pre-labs')}</section>
+    ${runCardHtml(c)}
+    <section class="ipcard iphocard"><div class="iphohead"><h3 class="iph2">Patient handoff · ${c.handoff === 'verbal' ? 'verbal' : 'written'}</h3></div>${fmtHtml(c.patient)}${ipSlipChips(c, 'f-pre-labs')}</section>
     ${ipCard('Learner role & task', fmtHtml(c.learnerBrief) + ipThumbRows(c, 'f-pre-img'))}
     <div class="ipgroup">${pulls.join('')}</div>
   </div>`;
@@ -3126,12 +3180,12 @@ function ipadIndexHtml(){
    (before-the-case images and videos, pre-op slips; neutral names) as tiles that open in a 95% popup.
    Your role and House rules sit in a side column (below it in portrait). No case title (it can give the diagnosis away). */
 function ipadLearnerHtml(c){
-  const items = c.handoffItemsShow ? ipTiles(c, 'l-pre', 'pre', 'before', 'learner', '', 'Handoff') : '';
+  const r = runOf(c), items = lmTiles(c, 'l-pre', runVisible(c, r).filter(it => it.pre), false);
   const rules = PREBRIEF_RULES.split('\n').map(l => l.replace(/^[\s\-•*]+/, '').trim()).filter(Boolean);
   return `<div class="iplearn">
     <section class="iphand"><h2>Patient handoff</h2>
-      ${c.handoff === 'verbal' ? '<p class="ipverbal">Handoff will be given by the provider in the room.</p>' : `<div class="iphtext">${fmtHtml(c.patient)}</div>`}
-      ${items ? `<div class="iphitems">${ipPd('l-items', 'Images & labs', (n => n + ' item' + (n === 1 ? '' : 's'))((items.match(/class="iptile"/g) || []).length), items)}</div>` : ''}
+      ${runHandoff(c, r) === 'verbal' ? '<p class="ipverbal">Handoff will be given by the provider in the room.</p>' : `<div class="iphtext">${fmtHtml(c.patient)}</div>`}
+      ${items ? `<div class="iphitems">${items}</div>` : ''}
     </section>
     <div class="iplside">
       <section><h2>Your role</h2>${fmtHtml(c.learnerBrief)}</section>
@@ -3162,7 +3216,7 @@ function ipadMediaHtml(c){
 function galShow(g, i){
   const list = GAL.get(g); if (!list || !list.length) return;
   i = (i + list.length) % list.length;
-  const it = list[i], pop = g === 'l-pre';
+  const it = list[i], pop = g.startsWith('l-');
   const html = it.kind === 'img' ? `<img src="${esc(it.src)}" alt="">` : it.kind === 'vid' ? mediaTag(it.m) : `<div class="slipz">${it.html}</div>`;
   if (pop) {
     openZoom(html, {pop:true, title:it.label}); S.gal = {g, i};
@@ -3219,6 +3273,224 @@ function zoomMove(){
 function zoomApply(){ const c = $('#izc'); if (c) c.style.transform = `translate(${ZM.x}px, ${ZM.y}px) scale(${ZM.s})`; }
 function closeZoom(){ S.gal = null; const el = $('#izoom'); if (el) { el.hidden = true; el.innerHTML = ''; } }
 document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d || !d.classList || !d.classList.contains('ippd')) return; S.ipad.open = S.ipad.open || new Set(); if (d.open) S.ipad.open.add(d.dataset.k); else S.ipad.open.delete(d.dataset.k); }, true);
+/* ---------- Run state + learner mode (learner mode test build, v66) ----------
+   Run state lives in db collection "runs", one doc per case (key = case number, else the db id). It never touches "cases".
+   doc = {caseId, handoff?: 'written'|'verbal' (absent = the case's setting), shown: {itemKey: releasedAt}, hidden: [itemKey], updatedAt, by}
+   Defaults (no doc, or after Reset run): before-the-case items shown, except "Hand only if asked" slips; stage items hidden.
+   Item keys: 'i:'+imageId, 's:'+slipId. Learner mode keeps {case id, PIN hash} in localStorage so a reload reopens learner mode. */
+const LM_KEY = 'simcase:learner';
+S.runs = new Map();
+const runKey = c => String((c && c.caseNo) || S.currentId || '');
+const pinHash = p => { let h = 2166136261; for (const ch of 'simcase-learner:' + p) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
+function runItems(c){
+  const out = [];
+  imagesFor(c, 'pre').forEach(m => out.push({k:'i:' + m.id, m, st:'pre', pre:true, ask:false}));
+  slipsAt(c, 'before').forEach(s => out.push({k:'s:' + s.id, s, st:'pre', pre:true, ask:!!s.onRequest}));
+  (c.stages || []).forEach(x => {
+    imagesFor(c, x.id).forEach(m => out.push({k:'i:' + m.id, m, st:x.id, pre:false, ask:false}));
+    slipsAt(c, x.id).forEach(s => out.push({k:'s:' + s.id, s, st:x.id, pre:false, ask:!!s.onRequest}));
+  });
+  out.forEach((it, i) => { it.idx = i; it.def = it.pre && !it.ask; });
+  return out;
+}
+const runBlank = c => ({caseId:runKey(c), shown:{}, hidden:[], updatedAt:0});
+function runOf(c){ const r = S.runs.get(runKey(c)); return r ? {caseId:runKey(c), shown:Object.assign({}, r.shown || {}), hidden:[...(r.hidden || [])], handoff:r.handoff, updatedAt:r.updatedAt || 0} : runBlank(c); }
+const runHandoff = (c, r) => r.handoff === 'written' || r.handoff === 'verbal' ? r.handoff : (c.handoff === 'verbal' ? 'verbal' : 'written');
+const runOn = (r, it) => r.shown[it.k] != null || (it.def && !r.hidden.includes(it.k));
+/* What the learner can see now, with release times (defaults = 0). Slips that can't be drawn are left out. */
+function runVisible(c, r){
+  const rep = c.labs && LABS_READY() ? labReport(c) : null;
+  return runItems(c).filter(it => runOn(r, it) && (it.m || (rep && rep.slips[it.s.id]))).map(it => Object.assign(it, {ts:+r.shown[it.k] || 0}));
+}
+let RUN_UNSUB = null;
+function runSub(){
+  if (RUN_UNSUB || !S.db) return;
+  try { RUN_UNSUB = S.db.collection('runs').onSnapshot(snap => { runApply(snap.docs.filter(d => d.exists).map(d => [d.id, d.data()]), true); S.runOffline = false; }, () => { S.runOffline = true; RUN_UNSUB = null; if (S.learner) renderLearnerMode(); }); }
+  catch(e) { RUN_UNSUB = null; }
+}
+/* Keep a local change until the db has caught up with it (newer updatedAt wins). */
+function runApply(pairs, full){
+  let hit = false; const cur = S.draft ? runKey(S.draft) : '';
+  const seen = new Set();
+  pairs.forEach(([id, d]) => { seen.add(id); const old = S.runs.get(id); if (old && (old.updatedAt || 0) > (d.updatedAt || 0)) return; if (JSON.stringify(old) !== JSON.stringify(d)) { S.runs.set(id, d); if (id === cur) hit = true; } });
+  if (full) [...S.runs.keys()].forEach(id => { if (!seen.has(id) && !(S.runs.get(id) || {}).local) { S.runs.delete(id); if (id === cur) hit = true; } });
+  if (hit) runRerender();
+}
+function runRerender(){
+  if (S.learner) { renderLearnerMode(); return; }
+  if (S.ipad && (S.ipad.tab === 'sheet' || S.ipad.tab === 'learner')) renderIpad();
+}
+let RUN_Q = Promise.resolve();
+function runWrite(c, r){
+  if (!S.db || !S.canWrite) { toast('Only editors can run a case.'); return; }
+  const key = runKey(c); if (!key) return;
+  const body = {caseId:key, shown:r.shown, hidden:r.hidden, updatedAt:Date.now(), by:S.myId || null};
+  if (r.handoff === 'written' || r.handoff === 'verbal') body.handoff = r.handoff;
+  S.runs.set(key, Object.assign({local:true}, body)); runRerender();
+  const copy = JSON.parse(JSON.stringify(body));
+  RUN_Q = RUN_Q.then(() => S.db.doc('runs/' + key).set(copy)).then(() => { const now = S.runs.get(key); if (now && now.updatedAt === copy.updatedAt) delete now.local; }).catch(() => toast('Could not reach the learner iPad. Check the connection and try again.'));
+}
+function runToggle(k, on){
+  const c = S.draft; if (!c) return;
+  const r = runOf(c);
+  if (k === 'handoff') { r.handoff = on ? 'written' : 'verbal'; runWrite(c, r); return; }
+  const it = runItems(c).find(x => x.k === k); if (!it) return;
+  if (on) { r.hidden = r.hidden.filter(x => x !== k); r.shown[k] = Date.now(); }
+  else { delete r.shown[k]; if (it.def && !r.hidden.includes(k)) r.hidden.push(k); }
+  runWrite(c, r);
+}
+function runRelease(st){
+  const c = S.draft; if (!c) return;
+  const r = runOf(c), now = Date.now(); let n = 0;
+  runItems(c).filter(it => it.st === st).forEach(it => { if (!runOn(r, it)) { r.hidden = r.hidden.filter(x => x !== it.k); r.shown[it.k] = now; n++; } });
+  if (n) { runWrite(c, r); toast(n + ' item' + (n === 1 ? '' : 's') + ' sent to the learner'); }
+}
+function runReset(){
+  const c = S.draft; if (!c) return;
+  if (!S.runResetAsk) { S.runResetAsk = true; renderIpad(); clearTimeout(S.runResetT); S.runResetT = setTimeout(() => { S.runResetAsk = false; if (S.ipad) renderIpad(); }, 4000); return; }
+  S.runResetAsk = false; clearTimeout(S.runResetT);
+  runWrite(c, runBlank(c)); toast('Run reset: handoff items shown, stage items hidden');
+}
+/* The Run card on the iPad view's Case tab: start learner mode, handoff switch, release buttons, item switches, reset. */
+function runCardHtml(c){
+  if (!S.db || !S.canWrite) return '';
+  const r = runOf(c), items = runItems(c), rep = c.labs && LABS_READY() ? labReport(c) : null;
+  const ho = runHandoff(c, r);
+  const row = it => {
+    const title = it.m ? (it.m.title || (isVid(it.m) ? 'Video' : 'Image')) : (it.s.label || ipSlipName(it.s));
+    const kind = it.m ? (isVid(it.m) ? 'Video' : 'Image') : 'Lab slip';
+    const name = it.m ? ipImgName(c, it.m) : ipSlipName(it.s);
+    const bad = it.s && !(rep && rep.slips[it.s.id]);
+    return `<label class="ipsw2 iprun-it"><span class="iprun-n"><b>${esc(title)}</b><small>${kind} · learner sees "${esc(name)}"${bad ? ' · lab error, not shown' : ''}</small>${it.ask ? '<span class="iprun-ask">Hand only if asked</span>' : ''}</span><input type="checkbox" role="switch" data-run="${esc(it.k)}" aria-label="Show ${esc(title)} to the learner" ${runOn(r, it) ? 'checked' : ''}></label>`;
+  };
+  const pre = items.filter(it => it.pre), nOn = pre.filter(it => runOn(r, it)).length;
+  const stages = (c.stages || []).map((x, i) => {
+    const its = items.filter(it => it.st === x.id); if (!its.length) return '';
+    const all = its.every(it => runOn(r, it));
+    return `<div class="iprun-st"><div class="iprun-sh"><b>Stage ${i + 1}${x.name && !/^\s*stage\s*\d+\s*$/i.test(x.name) ? ' · ' + esc(x.name) : ''}</b>${all ? '<span class="ipbtn done" style="display:inline-flex;align-items:center">Released</span>' : `<button type="button" class="ipbtn tint" data-act="runRelease" data-st="${esc(x.id)}">Release stage ${i + 1}</button>`}</div>${its.map(row).join('')}</div>`;
+  }).join('');
+  return `<section class="ipcard iprun">
+    <div class="iprun-top"><h3 class="iph2">Run</h3><button type="button" class="ipbtn blue" data-act="learnerStart">Start learner mode on this iPad</button></div>
+    <label class="ipsw2 iprun-it"><span class="iprun-n"><b>Patient handoff</b><small>${ho === 'verbal' ? 'Given by the provider in the room' : 'Written on the learner screen'}</small></span><input type="checkbox" role="switch" data-run="handoff" aria-label="Show the handoff text to the learner" ${ho === 'verbal' ? '' : 'checked'}></label>
+    ${pre.length ? ipPd('run:pre', 'Before the case', `${nOn} of ${pre.length} shown with the handoff`, pre.map(row).join('')) : ''}
+    ${stages}
+    ${!items.length ? '<p class="iprun-none">This case has no images, videos or lab slips to hand out.</p>' : ''}
+    <div class="iprun-foot"><button type="button" class="ipbtn red${S.runResetAsk ? ' ask' : ''}" data-act="runReset">${S.runResetAsk ? 'Tap again to reset the run' : 'Reset run'}</button></div>
+  </section>`;
+}
+/* Learner tiles: neutral names only; the newest released item gets a "New" badge. */
+function lmTiles(c, g, list, badge){
+  const rep = c.labs && LABS_READY() ? labReport(c) : null;
+  const out = list.map((it, i) => {
+    let h = it.m ? ipImgTile(g, it.m, ipImgName(c, it.m), '') : (rep && rep.slips[it.s.id] ? ipSlipTile(g, rep.slips[it.s.id].html, rep.slips[it.s.id].wide, ipSlipName(it.s), '') : '');
+    if (h && badge && i === 0 && it.ts) h = h.replace(/<span class="ipt-im( ipt-slip)?">/, m0 => m0 + '<span class="lm-new">New</span>');
+    return h;
+  }).filter(Boolean);
+  return out.length ? `<div class="iptiles">${out.join('')}</div>` : '';
+}
+function learnerChrome(on){
+  const app = document.getElementById('app'); if (!app) return;
+  if (on && !CHROME_OFF) {
+    const box = document.createElement('div'), parts = [app.querySelector('.rail'), document.getElementById('bar')].filter(Boolean);
+    CHROME_OFF = {box, parts:parts.map(el => ({el, parent:el.parentNode, next:el.nextSibling}))};
+    parts.forEach(el => box.appendChild(el));
+    app.classList.add('ipad', 'lmode');
+  } else if (!on && CHROME_OFF) {
+    CHROME_OFF.parts.slice().reverse().forEach(p => p.parent.insertBefore(p.el, p.next));
+    CHROME_OFF = null; app.classList.remove('lmode');
+  }
+}
+function learnerStart(pin){
+  const c = S.draft; if (!c || !S.currentId) return;
+  flush();
+  S.learner = {id:S.currentId, h:pinHash(pin), screen:'handoff', menu:false, pin:'', err:''};
+  ls.set(LM_KEY, JSON.stringify({id:S.learner.id, h:S.learner.h}));
+  S.ipad = null; closeZoom(); learnerChrome(true); runSub(); learnerPoll(true);
+  renderLearnerMode(); window.scrollTo(0, 0);
+}
+function learnerLeave(pin){
+  S.learner = null; learnerPoll(false);
+  try { localStorage.removeItem(LM_KEY); } catch(e){}
+  closeZoom(); learnerChrome(false);
+  S.ipadPin = pin; S.ipad = {tab:'sheet', open:new Set(), mg:null};
+  $('#app').classList.add('ipad'); renderIpad(); renderList(); window.scrollTo(0, 0);
+}
+/* Belt and braces next to the live subscription: read this case's run every 3 s. A failed read keeps the last screen. */
+let LM_POLL = null;
+function learnerPoll(on){
+  clearInterval(LM_POLL); LM_POLL = null;
+  if (!on) return;
+  LM_POLL = setInterval(async () => {
+    if (!S.learner || !S.db || !S.draft) return;
+    const key = runKey(S.draft);
+    try {
+      const d = await S.db.doc('runs/' + key).get();
+      const v = d && d.exists ? (typeof d.data === 'function' ? d.data() : d.data) : null;
+      const was = S.runOffline; S.runOffline = false;
+      if (v) runApply([[key, v]], false);
+      if (was) renderLearnerMode();
+    } catch(e) { if (!S.runOffline) { S.runOffline = true; renderLearnerMode(); } }
+  }, 3000);
+}
+const LM_MENU_SVG = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
+const LM_X_SVG = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
+function renderLearnerMode(){
+  const v = $('#view'), L = S.learner; if (!v || !L) return;
+  GAL.clear(); GALN.clear();
+  const c = S.draft && S.currentId === L.id ? S.draft : null;
+  const off = S.runOffline ? '<div class="lmoff" role="status">Reconnecting… still showing the last screen</div>' : '';
+  if (L.screen === 'pin') {
+    const keys = ['1','2','3','4','5','6','7','8','9'].map(k => `<button type="button" data-act="lmKey" data-k="${k}">${k}</button>`).join('');
+    v.innerHTML = `<div class="ipbody lm"><div class="lmpin" role="dialog" aria-label="Leave learner mode">
+      <h1>Enter the PIN to leave learner mode</h1>
+      <div class="lmdots" aria-label="${L.pin.length} of 4 digits">${[0,1,2,3].map(i => `<i class="${i < L.pin.length ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="lmerr" role="alert">${esc(L.err || '')}</p>
+      <div class="lmkeys">${keys}<button type="button" class="lmtxt" data-act="lmPinCancel">Cancel</button><button type="button" data-act="lmKey" data-k="0">0</button><button type="button" class="lmtxt" data-act="lmKeyDel" aria-label="Delete">Delete</button></div>
+    </div></div>${off}`;
+    return;
+  }
+  let body;
+  if (!c) body = '<div class="lmload">Getting ready…</div>';
+  else {
+    const r = runOf(c), vis = runVisible(c, r);
+    if (L.screen === 'media') {
+      const list = vis.slice().sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx));
+      const tiles = lmTiles(c, 'l-rel', list, true);
+      body = `<div class="lmrel"><h1>Images & labs</h1><p>Newest first. Tap to open.</p>${tiles || '<div class="lmempty">Images and lab results appear here when they are handed to you.</div>'}</div>`;
+    } else body = ipadLearnerHtml(c);
+    L.count = vis.length;
+  }
+  const n = L.count || 0;
+  const menu = L.menu ? `<button type="button" class="lmscrim" data-act="lmMenu" aria-label="Close menu"></button><div class="lmmenu" role="menu">
+      <div class="lmname">Learner iPad</div>
+      <button type="button" role="menuitem" data-act="lmGo" data-s="handoff"><span>Handoff</span>${L.screen === 'handoff' ? '<b class="lmck" aria-label="current">✓</b>' : ''}</button>
+      <button type="button" role="menuitem" data-act="lmGo" data-s="media"><span>Images & labs<i>${n}</i></span>${L.screen === 'media' ? '<b class="lmck" aria-label="current">✓</b>' : ''}</button>
+      <button type="button" role="menuitem" data-act="lmExit"><span>Exit</span></button>
+    </div>` : '';
+  v.innerHTML = `<div class="ipbody lm lm-${L.screen}">${body}</div>${menu}<button type="button" class="lmfab" data-act="lmMenu" aria-label="${L.menu ? 'Close menu' : 'Menu'}" aria-expanded="${!!L.menu}">${L.menu ? LM_X_SVG : LM_MENU_SVG}</button>${off}`;
+}
+/* Learner mode clicks: only its own buttons and the popup viewer; nothing else in the page reacts. */
+function learnerClick(e, b){
+  const L = S.learner, act = b && b.dataset.act;
+  if (!act) return;
+  if (act === 'zoomClose') { closeZoom(); return; }
+  if ((act === 'galPrev' || act === 'galNext') && S.gal) { galShow(S.gal.g, S.gal.i + (act === 'galNext' ? 1 : -1)); return; }
+  if (act === 'ipShow') { galShow(b.dataset.g, +b.dataset.i); return; }
+  if (act === 'lmMenu') { L.menu = !L.menu; renderLearnerMode(); return; }
+  if (act === 'lmGo') { L.screen = b.dataset.s === 'media' ? 'media' : 'handoff'; L.menu = false; renderLearnerMode(); window.scrollTo(0, 0); return; }
+  if (act === 'lmExit') { L.screen = 'pin'; L.prev = L.prev || 'handoff'; L.menu = false; L.pin = ''; L.err = ''; closeZoom(); renderLearnerMode(); return; }
+  if (act === 'lmPinCancel') { L.screen = 'handoff'; L.pin = ''; L.err = ''; renderLearnerMode(); return; }
+  if (act === 'lmKeyDel') { L.pin = L.pin.slice(0, -1); L.err = ''; renderLearnerMode(); return; }
+  if (act === 'lmKey') {
+    if (L.pin.length >= 4) return;
+    L.pin += b.dataset.k; L.err = '';
+    if (L.pin.length === 4) {
+      if (pinHash(L.pin) === L.h) { learnerLeave(L.pin); return; }
+      L.pin = ''; L.err = 'Wrong PIN. Try again.';
+    }
+    renderLearnerMode();
+  }
+}
 /* Clicks while the iPad view or its PIN box is open. Returns true when handled; in the iPad view every other button is ignored so nothing in the builder can be reached. */
 /* Full screen: the browser's own full screen where this page is allowed it; otherwise a hint. */
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
@@ -3240,6 +3512,7 @@ async function fsToggle(){
 if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.documentElement.classList.add('nofs');
 function ipadClick(e){
   const b = e.target.closest('button');
+  if (S.learner) { learnerClick(e, b); return true; }
   if (b && b.dataset.act === 'fsToggle') { fsToggle(); return true; }
   if (b && b.id === 'ipadBtn') { ipadOpen(); return true; }
   if (S.pinMode) {
@@ -3256,6 +3529,9 @@ function ipadClick(e){
   if (b && b.dataset.act === 'ipShow') { galShow(b.dataset.g, +b.dataset.i); return true; }
   if (b && b.dataset.act === 'ipGroup') { S.ipad.mg = b.dataset.k; renderIpad(); return true; }
   if (b && b.dataset.act === 'ipadExit') { S.pinMode = 'exit'; renderPin(); return true; }
+  if (b && b.dataset.act === 'learnerStart') { if (S.draft && S.canWrite) { S.pinMode = 'learner'; renderPin(); } return true; }
+  if (b && b.dataset.act === 'runRelease') { runRelease(b.dataset.st); return true; }
+  if (b && b.dataset.act === 'runReset') { runReset(); return true; }
   if (b && b.dataset.act === 'ipadCase') { const id = b.dataset.id; S.ipad.tab = 'sheet'; S.ipad.open = new Set(); S.ipad.mg = null; openCase(id).then(() => { if (S.ipad) { renderIpad(); window.scrollTo(0, 0); } }); return true; }
   const mini = e.target.closest('.imgmini'); if (mini) { e.preventDefault(); const im = mini.querySelector('img'); if (im) openZoom(`<img src="${esc(im.getAttribute('src'))}" alt="">`); return true; }
   const fig = e.target.closest('.ipfig'); if (fig && !e.target.closest('#izoom')) { const z = fig.querySelector('.ipz'); if (z) openZoom(z.classList.contains('slipz') ? `<div class="slipz">${z.innerHTML}</div>` : z.innerHTML); return true; }
@@ -3265,6 +3541,9 @@ document.addEventListener('keydown', e => {
   if (e.target && e.target.id === 'pinIn' && e.key === 'Enter') { e.preventDefault(); pinOk(); }
   else if (e.key === 'Escape' && S.pinMode) { S.pinMode = null; renderPin(); }
   else if (e.key === 'Escape' && S.ipad) closeZoom();
+  else if (S.learner && S.learner.screen === 'pin' && /^[0-9]$/.test(e.key)) { const k = document.querySelector('[data-act="lmKey"][data-k="' + e.key + '"]'); if (k) k.click(); }
+  else if (S.learner && S.learner.screen === 'pin' && e.key === 'Backspace') { const k = document.querySelector('[data-act="lmKeyDel"]'); if (k) k.click(); }
+  else if (e.key === 'Escape' && S.learner) { if (S.gal || $('#izoom:not([hidden])')) closeZoom(); else if (S.learner.menu) { S.learner.menu = false; renderLearnerMode(); } }
   else if (S.gal && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) galShow(S.gal.g, S.gal.i + (e.key === 'ArrowRight' ? 1 : -1));
 });
 
@@ -4702,7 +4981,7 @@ function onCases(snap){
   }
   if (!S.currentId) {
     const last = ls.get('simcase:last');
-    const pick = (last && m.has(last)) ? last : (sortedCases()[0] || {}).id;
+    const pick = (S.learner && m.has(S.learner.id)) ? S.learner.id : (last && m.has(last)) ? last : (sortedCases()[0] || {}).id;
     if (pick) { S.currentId = null; openCase(pick); }
     else renderMain();
   }
@@ -4925,7 +5204,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'search') { S.filter = el.value; renderList(); return; }
   if (el.id === 'f-handoffShow') { if (S.draft && S.canWrite) { S.draft.handoff = el.checked ? 'written' : 'verbal'; changed(); renderMain(); toast(el.checked ? 'Handoff: written on the learner pre-brief' : 'Handoff: given aloud in the room'); } return; }
-  if (el.id === 'f-handoffItems') { if (S.draft && S.canWrite) { S.draft.handoffItemsShow = el.checked; changed(); renderMain(); toast(el.checked ? 'Images & labs shown with the handoff' : 'Handoff shown without images & labs'); } return; }
+  if (el.dataset && el.dataset.run) { runToggle(el.dataset.run, el.checked); return; }
   if (el.id === 'f-ipadShow') { if (S.draft && S.canWrite) { S.draft.ipadHide = !el.checked; changed(); renderTop(); } return; }
   if (el.id === 'ipSearch') { S.ipFilter = el.value; const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (el.id === 'importIn') { if (S.importMode === 'update') S.updateText = el.value; else S.importText = el.value; S.confirmReplace = false; refreshImport(); return; }
@@ -5092,6 +5371,7 @@ if (ls.get('simcase:askFirst') === 'off') S.askFirst = false;
 if (['number','alpha'].includes(ls.get('simcase:sort'))) S.sortBy = ls.get('simcase:sort');
 try { const cs = JSON.parse(ls.get('simcase:collapsed') || '[]'); if (Array.isArray(cs)) S.collapsed = new Set(cs.map(String)); } catch(e){}
 if (ls.get('simcase:tips') === 'off') { document.body.classList.add('tips-off'); $('#tipsBtn').textContent = 'Show tips'; }
+try { const lm = JSON.parse(ls.get(LM_KEY) || 'null'); if (lm && lm.id && lm.h) { S.learner = {id:String(lm.id), h:String(lm.h), screen:'handoff', menu:false, pin:'', err:''}; learnerChrome(true); renderLearnerMode(); } } catch(e){}
 document.addEventListener('error', e => {
   const im = e.target;
   if (!im || (im.tagName !== 'IMG' && im.tagName !== 'VIDEO') || im.dataset.failed) return;
@@ -5112,6 +5392,7 @@ renderList();
     const w = await safeCan(); if (w === false) S.canWrite = false;
   }
   renderList();
+  if (S.learner) { runSub(); learnerPoll(true); }
   db.collection('cases').onSnapshot(onCases, err => {
     S.err = 'Lost connection to the case library. Reload the page.'; renderSaveState(); toast(S.err);
   });

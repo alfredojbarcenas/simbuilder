@@ -436,6 +436,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .ipc-no{padding:3px 10px;border-radius:8px;background:var(--ipchip);color:var(--ipink2);font-size:14px;font-variant-numeric:tabular-nums}
 .ipc-th{font-size:15px;color:var(--ipink2)}.ipc-th b{color:var(--ipink)}
 .iphohead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.iphohead{flex-wrap:wrap}.iphosw{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
 .ipsw2{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ipink2);cursor:pointer;flex:none}
 .ipsw2 input{appearance:none;-webkit-appearance:none;width:51px;height:31px;margin:0;border:0;border-radius:16px;background:#E3E3E8;position:relative;cursor:pointer;transition:background .15s}
 .ipsw2 input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .15s}
@@ -512,6 +513,7 @@ textarea.mono{overflow:auto;resize:vertical}
 .iphand .iphtext{display:flex;flex-direction:column;gap:12px}
 .iphand .ipverbal{margin:0;font-size:26px;line-height:1.5;color:var(--ipink2)}
 .iphitems{padding-top:14px;border-top:1px solid var(--ipline)}
+.iphitems .ippd>summary{padding:6px 0;min-height:56px}.iphitems .ippd-t b{font-size:20px}.iphitems .ippd-t small{font-size:16px}.iphitems .ippd-b{padding:6px 0 0}
 .iphitems .iptiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .iphitems .iptile{background:var(--ipchip);border-radius:14px;box-shadow:none}
 .iphitems .ipt-im{aspect-ratio:16/9}
@@ -600,7 +602,7 @@ textarea.mono{overflow:auto;resize:vertical}
       <span class="spacer"></span>
       <button class="btn ghost small" id="tipsBtn" type="button">Hide tips</button>
       <button class="btn ghost small" id="fsBtn" type="button" data-act="fsToggle" aria-pressed="false" title="Fill the whole screen (press again or Esc to leave)">Full screen</button>
-      <button class="btn" id="ipadBtn" type="button" title="Read-only view for the iPad: Facilitator, Learner, Images & labs">iPad view</button>
+      <button class="btn" id="ipadBtn" type="button" title="Read-only view for the iPad: Case, Images & labs, Handoff">iPad view</button>
       <button class="btn" id="exportBtn" type="button">Export to Word</button>
     </div>
     <div class="wrap" id="view">
@@ -2969,7 +2971,7 @@ function renderMain(){
 }
 /* ---------- iPad view: read-only Facilitator / Learner / Images & labs for reading on an iPad.
    Nothing is edited or saved here. The exit PIN lives in memory only, so a reload also leaves the view. ---------- */
-const IPAD_TABS = [['index', 'All cases'], ['sheet', 'Case'], ['media', 'Images & labs'], ['learner', 'Learner']];
+const IPAD_TABS = [['index', 'All cases'], ['sheet', 'Case'], ['media', 'Images & labs'], ['learner', 'Handoff']];
 function ipadOpen(){ if (!S.draft) return; flush(); S.pinMode = 'set'; renderPin(); }
 function renderPin(){
   let el = $('#ipin');
@@ -3072,7 +3074,8 @@ function ipadSheetHtml(c){
   const roles = roleLines.length > 1 ? `<div class="rcols">${fmtHtml(c.roles)}</div>` : fmtHtml(c.roles);
   const roleSub = roleLines.map(l => l.replace(/^[\s\-•*]+/, '').split(':')[0].trim()).filter(Boolean).slice(0, 4).join(', ');
   const vit = oneLine([vitalsLine(c) || '', c.vent || ''].filter(Boolean).join(' · '));
-  const sw = S.canWrite ? `<label class="ipsw2">Show to learner<input type="checkbox" role="switch" id="f-handoffShow" aria-label="Show handoff to learner" ${c.handoff === 'verbal' ? '' : 'checked'}></label>` : '';
+  const hasItems = imagesFor(c, 'pre').length || slipsAt(c, 'before').length;
+  const sw = S.canWrite ? `<div class="iphosw"><label class="ipsw2">Show to learner<input type="checkbox" role="switch" id="f-handoffShow" aria-label="Show handoff to learner" ${c.handoff === 'verbal' ? '' : 'checked'}></label>${hasItems ? `<label class="ipsw2">Images & labs<input type="checkbox" role="switch" id="f-handoffItems" aria-label="Show images and labs to learner with the handoff" ${c.handoffItemsShow ? 'checked' : ''}></label>` : ''}</div>` : '';
   const chips = [c.level ? `<span class="ipc-lv">${esc(c.level)}</span>` : '', c.caseNo ? `<span class="ipc-no">${esc(c.caseNo)}</span>` : '', (c.lleapTheme || '').trim() ? `<span class="ipc-th">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></span>` : ''].join('');
   const pulls = [
     ipPd('roles', 'Roles', esc(roleSub), roles),
@@ -3123,12 +3126,12 @@ function ipadIndexHtml(){
    (before-the-case images and videos, pre-op slips; neutral names) as tiles that open in a 95% popup.
    Your role and House rules sit in a side column (below it in portrait). No case title (it can give the diagnosis away). */
 function ipadLearnerHtml(c){
-  const items = ipTiles(c, 'l-pre', 'pre', 'before', 'learner', '', 'Handoff');
+  const items = c.handoffItemsShow ? ipTiles(c, 'l-pre', 'pre', 'before', 'learner', '', 'Handoff') : '';
   const rules = PREBRIEF_RULES.split('\n').map(l => l.replace(/^[\s\-•*]+/, '').trim()).filter(Boolean);
   return `<div class="iplearn">
     <section class="iphand"><h2>Patient handoff</h2>
       ${c.handoff === 'verbal' ? '<p class="ipverbal">Handoff will be given by the provider in the room.</p>' : `<div class="iphtext">${fmtHtml(c.patient)}</div>`}
-      ${items ? `<div class="iphitems">${items}</div>` : ''}
+      ${items ? `<div class="iphitems">${ipPd('l-items', 'Images & labs', (n => n + ' item' + (n === 1 ? '' : 's'))((items.match(/class="iptile"/g) || []).length), items)}</div>` : ''}
     </section>
     <div class="iplside">
       <section><h2>Your role</h2>${fmtHtml(c.learnerBrief)}</section>
@@ -4561,7 +4564,7 @@ async function applyImport(asNew){
   const r = parseImport(S.importText); if (!r.case) return;
   if (asNew) { await createCase(null, r.case); S.importText = ''; S.view = 'edit'; renderMain(); return; }
   if (!S.draft) return;
-  const keep = {caseNo:S.draft.caseNo || '', author:S.draft.author || '', lleapTheme:S.draft.lleapTheme || '', ipadHide:!!S.draft.ipadHide, imagesDone:S.draft.imagesDone || [], createdAt:S.draft.createdAt, llmNotes:S.draft.llmNotes, scenario:(S.draft.scenario||'').trim() ? S.draft.scenario : r.case.scenario, rev:S.draft.rev, updatedAt:S.draft.updatedAt, updatedBy:S.draft.updatedBy, images:remapImages(S.draft.images, S.draft.stages, r.case.stages), labs: r.case.labs ? r.case.labs : remapLabs(S.draft.labs, S.draft.stages, r.case.stages)};
+  const keep = {caseNo:S.draft.caseNo || '', author:S.draft.author || '', lleapTheme:S.draft.lleapTheme || '', ipadHide:!!S.draft.ipadHide, handoffItemsShow:!!S.draft.handoffItemsShow, imagesDone:S.draft.imagesDone || [], createdAt:S.draft.createdAt, llmNotes:S.draft.llmNotes, scenario:(S.draft.scenario||'').trim() ? S.draft.scenario : r.case.scenario, rev:S.draft.rev, updatedAt:S.draft.updatedAt, updatedBy:S.draft.updatedBy, images:remapImages(S.draft.images, S.draft.stages, r.case.stages), labs: r.case.labs ? r.case.labs : remapLabs(S.draft.labs, S.draft.stages, r.case.stages)};
   if (keep.labs && S.draft.labs && !keep.labs.patient.dob && String(keep.labs.patient.age).trim() === String(S.draft.labs.patient.age).trim()) keep.labs.patient.dob = S.draft.labs.patient.dob;
   if (S.keepHandoff && handoffChanged(S.draft.patient, r.case.patient)) keep.patient = S.draft.patient;
   S.keepHandoff = false;
@@ -4922,6 +4925,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (el.id === 'search') { S.filter = el.value; renderList(); return; }
   if (el.id === 'f-handoffShow') { if (S.draft && S.canWrite) { S.draft.handoff = el.checked ? 'written' : 'verbal'; changed(); renderMain(); toast(el.checked ? 'Handoff: written on the learner pre-brief' : 'Handoff: given aloud in the room'); } return; }
+  if (el.id === 'f-handoffItems') { if (S.draft && S.canWrite) { S.draft.handoffItemsShow = el.checked; changed(); renderMain(); toast(el.checked ? 'Images & labs shown with the handoff' : 'Handoff shown without images & labs'); } return; }
   if (el.id === 'f-ipadShow') { if (S.draft && S.canWrite) { S.draft.ipadHide = !el.checked; changed(); renderTop(); } return; }
   if (el.id === 'ipSearch') { S.ipFilter = el.value; const l = $('#ipList'); if (l) l.innerHTML = ipadIndexRows(); return; }
   if (el.id === 'importIn') { if (S.importMode === 'update') S.updateText = el.value; else S.importText = el.value; S.confirmReplace = false; refreshImport(); return; }

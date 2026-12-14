@@ -3290,6 +3290,7 @@ document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d
    Defaults (no doc, or after Reset run): before-the-case items shown, except "Hand only if asked" slips; stage items hidden.
    Item keys: 'i:'+imageId, 's:'+slipId. Learner mode keeps {case id, PIN hash} in localStorage so a reload reopens learner mode. */
 const LM_KEY = 'simcase:learner';
+const LM_ALL_MEDIA = true; /* see renderLearnerMode */
 S.runs = new Map();
 const runKey = (c, id) => String((c && c.caseNo) || id || S.currentId || '');
 const pinHash = p => { let h = 2166136261; for (const ch of 'simcase-learner:' + p) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
@@ -3468,12 +3469,15 @@ function renderLearnerMode(){
   if (!c) body = '<div class="lmload">Getting ready…</div>';
   else {
     const r = runOf(c), vis = runVisible(c, r);
+    /* LM_ALL_MEDIA (v66.2, 2026-12-14): no controller iPad yet, so the learner's Images & labs lists every image, video and lab slip of the case
+       ("Hand only if asked" included), in case order, with neutral names and no stage labels. Set it to false to go back to released items only. */
+    const all = LM_ALL_MEDIA ? runItems(c).filter(it => it.m || (c.labs && LABS_READY() && labReport(c).slips[it.s.id])).map(it => Object.assign(it, {ts:0})) : null;
     if (L.screen === 'media') {
-      const list = vis.slice().sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx));
-      const tiles = lmTiles(c, 'l-rel', list, true);
-      body = `<div class="lmrel"><h1>Images & labs</h1><p>Newest first. Tap to open.</p>${tiles || '<div class="lmempty">Images and lab results appear here when they are handed to you.</div>'}</div>`;
+      const list = all || vis.slice().sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx));
+      const tiles = lmTiles(c, 'l-rel', list, !all);
+      body = `<div class="lmrel"><h1>Images & labs</h1><p>${all ? 'Tap to open.' : 'Newest first. Tap to open.'}</p>${tiles || '<div class="lmempty">Images and lab results appear here when they are handed to you.</div>'}</div>`;
     } else body = ipadLearnerHtml(c);
-    L.count = vis.length;
+    L.count = (all || vis).length;
   }
   const n = L.count || 0;
   const menu = L.menu ? `<button type="button" class="lmscrim" data-act="lmMenu" aria-label="Close menu"></button><div class="lmmenu" role="menu">

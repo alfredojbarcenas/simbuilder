@@ -558,6 +558,8 @@ div.ipcase{cursor:default}
 .ipinner .ippd-b{padding:0 0 10px}
 .ipinner .ipsub{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ipink2)}
 .ipinner .ipinit{padding-bottom:8px}
+.ipcase-th{font-size:15px;color:var(--ipink2);overflow-wrap:anywhere}
+.ipcase-th b{font-weight:600;color:var(--ipink)}
 .iprun-none{font-size:15px;color:var(--ipmut);margin:4px 0 0}
 .app.lmode .wrap{padding-bottom:0}
 .ipbody.lm{padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:120px;min-height:100vh}
@@ -3193,6 +3195,7 @@ function ipadIndexRows(){
       <button type="button" class="ipcase-open" data-act="ipadCase" data-id="${esc(id)}">
       <span class="ipcase-t">${esc(c.title || 'Untitled case')}</span>
       <span class="ipcase-ch">${c.level ? `<span class="ipc-lv">${esc(c.level)}</span>` : ''}${c.caseNo ? `<span class="ipc-no">${esc(c.caseNo)}</span>` : ''}</span>
+      ${(c.lleapTheme || '').trim() ? `<span class="ipcase-th">LLEAP theme: <b>${esc(c.lleapTheme.trim())}</b></span>` : ''}
       <span class="ipcase-n">${n(ns, 'stage')} · ${n(ni, 'image')} · ${n(nl, 'lab slip')}</span>
       </button>${run}
     </div>`;

@@ -550,6 +550,9 @@ textarea.mono{overflow:auto;resize:vertical}
 .ipcase-open{display:flex;flex-direction:column;align-items:flex-start;gap:12px;flex:1;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ipcase-run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:100%;box-sizing:border-box;border-top:1px solid var(--ipline);padding-top:10px}
 div.ipcase{cursor:default}
+.lmgroups .ippd-t b{font-size:21px}
+.lmgroups .ippd-t small{font-size:18px}
+.lmgroups .ippd>summary{min-height:68px}
 .iprun-none{font-size:15px;color:var(--ipmut);margin:4px 0 0}
 .app.lmode .wrap{padding-bottom:0}
 .ipbody.lm{padding-top:max(28px,env(safe-area-inset-top,0px));padding-bottom:120px;min-height:100vh}
@@ -3120,7 +3123,7 @@ function ipThumbRows(c, g){
 }
 /* Pull-downs keep their open/closed state across re-renders (e.g. when image copies arrive). */
 function ipPd(key, title, sub, inner, cls){
-  const open = S.ipad && S.ipad.open && S.ipad.open.has(key);
+  const st = S.learner || S.ipad, open = st && st.open && st.open.has(key);
   return `<details class="ippd ${cls || ''}" data-k="${esc(key)}"${open ? ' open' : ''}><summary><span class="ippd-t"><b>${esc(title)}</b>${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="ippd-b">${inner}</div></details>`;
 }
 const ipCard = (h, inner, cls) => `<section class="ipcard ${cls || ''}">${h ? `<h3>${esc(h)}</h3>` : ''}${inner}</section>`;
@@ -3283,7 +3286,7 @@ function zoomMove(){
 }
 function zoomApply(){ const c = $('#izc'); if (c) c.style.transform = `translate(${ZM.x}px, ${ZM.y}px) scale(${ZM.s})`; }
 function closeZoom(){ S.gal = null; const el = $('#izoom'); if (el) { el.hidden = true; el.innerHTML = ''; } }
-document.addEventListener('toggle', e => { const d = e.target; if (!S.ipad || !d || !d.classList || !d.classList.contains('ippd')) return; S.ipad.open = S.ipad.open || new Set(); if (d.open) S.ipad.open.add(d.dataset.k); else S.ipad.open.delete(d.dataset.k); }, true);
+document.addEventListener('toggle', e => { const d = e.target, st = S.learner || S.ipad; if (!st || !d || !d.classList || !d.classList.contains('ippd')) return; st.open = st.open || new Set(); if (d.open) st.open.add(d.dataset.k); else st.open.delete(d.dataset.k); }, true);
 /* ---------- Run state + learner mode (learner mode test build, v66) ----------
    Run state lives in db collection "runs", one doc per case (key = case number, else the db id). It never touches "cases".
    doc = {caseId, handoff?: 'written'|'verbal' (absent = the case's setting), shown: {itemKey: releasedAt}, hidden: [itemKey], updatedAt, by}
@@ -3419,7 +3422,7 @@ function learnerChrome(on){
 function learnerStart(pin){
   const c = S.draft; if (!c || !S.currentId) return;
   flush();
-  S.learner = {id:S.currentId, h:pinHash(pin), screen:'handoff', menu:false, pin:'', err:''};
+  S.learner = {id:S.currentId, h:pinHash(pin), screen:'handoff', menu:false, pin:'', err:'', open:new Set()};
   ls.set(LM_KEY, JSON.stringify({id:S.learner.id, h:S.learner.h}));
   S.ipad = null; closeZoom(); learnerChrome(true); runSub(); learnerPoll(true);
   renderLearnerMode(); window.scrollTo(0, 0);
@@ -3473,9 +3476,17 @@ function renderLearnerMode(){
        ("Hand only if asked" included), in case order, with neutral names and no stage labels. Set it to false to go back to released items only. */
     const all = LM_ALL_MEDIA ? runItems(c).filter(it => it.m || (c.labs && LABS_READY() && labReport(c).slips[it.s.id])).map(it => Object.assign(it, {ts:0})) : null;
     if (L.screen === 'media') {
-      const list = all || vis.slice().sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx));
-      const tiles = lmTiles(c, 'l-rel', list, !all);
-      body = `<div class="lmrel"><h1>Images & labs</h1><p>${all ? 'Tap to open.' : 'Newest first. Tap to open.'}</p>${tiles || '<div class="lmempty">Images and lab results appear here when they are handed to you.</div>'}</div>`;
+      let tiles;
+      if (all) {
+        /* v66.3: one closed pull-down per moment ("Before the case", "Stage N"; never the stage name). Each is its own swipe group, so swiping never crosses into another stage. */
+        const groups = [['pre', 'Before the case']].concat((c.stages || []).map((x, i) => [x.id, 'Stage ' + (i + 1)]));
+        tiles = groups.map(([st, label]) => {
+          const its = all.filter(it => it.st === st); if (!its.length) return '';
+          return ipPd('lm:' + st, label, its.length + ' item' + (its.length === 1 ? '' : 's'), lmTiles(c, 'l-rel-' + st, its, false));
+        }).join('');
+        if (tiles) tiles = `<div class="ipgroup lmgroups">${tiles}</div>`;
+      } else tiles = lmTiles(c, 'l-rel', vis.slice().sort((a, b) => (b.ts - a.ts) || (a.idx - b.idx)), true);
+      body = `<div class="lmrel"><h1>Images & labs</h1><p>${all ? 'Open a section, then tap an item.' : 'Newest first. Tap to open.'}</p>${tiles || '<div class="lmempty">Images and lab results appear here when they are handed to you.</div>'}</div>`;
     } else body = ipadLearnerHtml(c);
     L.count = (all || vis).length;
   }
@@ -5391,7 +5402,7 @@ if (ls.get('simcase:askFirst') === 'off') S.askFirst = false;
 if (['number','alpha'].includes(ls.get('simcase:sort'))) S.sortBy = ls.get('simcase:sort');
 try { const cs = JSON.parse(ls.get('simcase:collapsed') || '[]'); if (Array.isArray(cs)) S.collapsed = new Set(cs.map(String)); } catch(e){}
 if (ls.get('simcase:tips') === 'off') { document.body.classList.add('tips-off'); $('#tipsBtn').textContent = 'Show tips'; }
-try { const lm = JSON.parse(ls.get(LM_KEY) || 'null'); if (lm && lm.id && lm.h) { S.learner = {id:String(lm.id), h:String(lm.h), screen:'handoff', menu:false, pin:'', err:''}; learnerChrome(true); renderLearnerMode(); } } catch(e){}
+try { const lm = JSON.parse(ls.get(LM_KEY) || 'null'); if (lm && lm.id && lm.h) { S.learner = {id:String(lm.id), h:String(lm.h), screen:'handoff', menu:false, pin:'', err:'', open:new Set()}; learnerChrome(true); renderLearnerMode(); } } catch(e){}
 document.addEventListener('error', e => {
   const im = e.target;
   if (!im || (im.tagName !== 'IMG' && im.tagName !== 'VIDEO') || im.dataset.failed) return;
